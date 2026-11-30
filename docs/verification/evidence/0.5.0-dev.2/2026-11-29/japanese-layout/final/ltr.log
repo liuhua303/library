@@ -1,0 +1,25 @@
+japanese-selection-smoke: 隔离启动与日文测试书导入
+japanese-selection-smoke: 每个可见字素左右半的逻辑端点
+japanese-selection-smoke: 末字右半、中心与行末空白端点
+japanese-selection-smoke: 跨行、跨段与 ruby 字形中心覆盖
+japanese-selection-smoke: 两端手柄调整与终点操作
+japanese-selection-smoke: 字号变化后逐字覆盖
+japanese-selection-smoke: 同章跨页扩展选区
+{
+  "passed": true,
+  "runtime": {
+    "version": "45.5.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "checks": [
+    "spine ltr 下补充合成扫描 806 个可见字素左右半的 1612 个端点，含每行首尾与临时折叠；不计为同等数量的真实拖选",
+    "日文末字右半与行末空白包含完整末字；中心只允许该字相邻边界，复制保持全文且不混入ruby读音",
+    "长日文无空格自动换行、justify与缩进、inline/ruby、拉丁/非BMP/组合字符：逐字Range中心全部覆盖，摘要与原文完整",
+    "首端手柄连续两次真实拖动内移并恢复，菜单不遮挡手柄；调整终点后全文与逐字高亮仍一致",
+    "放大字号重新排版后，完整选文与每个可见字形中心的高亮覆盖一致",
+    "同章跨页后保留并延长选区，下一页逐字覆盖正确、全文复制包含跨页内容"
+  ],
+  "missingCharacters": 0,
+  "errors": []
+}

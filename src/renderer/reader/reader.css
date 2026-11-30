@@ -114,7 +114,8 @@
 
 .selection-handle {
   position: absolute;
-  z-index: 25;
+  /* Keep the drag target reachable when the nearby selection menu overlaps it. */
+  z-index: 35;
   width: 16px;
   min-width: 16px;
   height: 19px;
@@ -132,6 +133,8 @@
 }
 
 .selection-handle::before { position: absolute; top: 4px; left: 5px; width: 1px; height: 7px; background: #fff; content: ""; }
+.selection-handle[data-axis="vertical"] { cursor: ns-resize; }
+.selection-handle[data-axis="vertical"]::before { top: 7px; left: 2px; width: 7px; height: 1px; }
 .selection-handle.is-offscreen { border-style: dashed; }
 
 .reader-selection-summary {

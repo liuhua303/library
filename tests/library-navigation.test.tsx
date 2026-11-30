@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
-import { act } from 'react';
+import { act, useImperativeHandle } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BookRecord, DataChange, ReaderApi } from '../src/shared/types';
+import type { BookRecord, DataChange, Occurrence, ReaderApi } from '../src/shared/types';
 import type { EpubReaderProps } from '../src/renderer/components/EpubReader';
 
-const reader = vi.hoisted(() => ({ props: null as EpubReaderProps | null }));
+const reader = vi.hoisted(() => ({ props: null as EpubReaderProps | null, retry: vi.fn(async (_occurrence: Occurrence) => {}) }));
 vi.mock('../src/renderer/components/EpubReader', () => ({
   EpubReader: (props: EpubReaderProps) => {
     reader.props = props;
+    useImperativeHandle(props.ref, () => ({ retryOccurrence: reader.retry }));
     return <section data-testid="reader-mock">
       <button aria-label="返回书架" onClick={props.onBack}>返回书架</button>
       <button aria-label="增大字号" onClick={() => props.onFontSizeChange(2)}>增大字号</button>
@@ -78,6 +79,7 @@ beforeEach(async () => {
   vi.useFakeTimers();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   reader.props = null;
+  reader.retry.mockClear();
   persisted = { ...initialBook };
   notify = () => {};
   api = {
@@ -99,6 +101,69 @@ beforeEach(async () => {
   document.body.append(host);
   root = createRoot(host);
   await act(async () => { root.render(<App />); });
+});
+
+describe('failed collection paragraph recovery', () => {
+  function savedOccurrence(patch: Partial<Occurrence> = {}): Occurrence {
+    const anchor = { cfi: 'epubcfi(/6/2!/4/2:0)', chapterHref: 'chapter.xhtml', startOffset: 0, endOffset: 9, contextStartOffset: 0 };
+    return {
+      id: 'saved-occurrence', bookId: initialBook.id, selectedText: 'One.Two.', targetText: 'One.Two.',
+      kind: 'sentence', anchor, originalAnchor: anchor, language: 'en', context: 'One.Two.',
+      chapterTitle: 'Chapter', collectedAt: '2026-11-28T00:00:00.000Z', status: 'failed', error: 'Incomplete', analysis: null,
+      ...patch,
+    };
+  }
+
+  async function showSaved(occurrence: Occurrence) {
+    vi.mocked(api.listEntries).mockResolvedValue([{
+      id: 'saved-entry', term: occurrence.selectedText, kind: occurrence.kind, language: occurrence.language,
+      latestCollectedAt: occurrence.collectedAt, occurrences: [occurrence],
+    }]);
+    await openFromShelf();
+    await act(async () => { reader.props!.onToggleNotebook(); });
+    await act(async () => { host.querySelector<HTMLButtonElement>('.entry-heading')!.click(); });
+  }
+
+  async function retrySaved() {
+    const button = [...host.querySelectorAll<HTMLButtonElement>('button')].find(item => item.textContent === '重新解析');
+    expect(button).toBeDefined();
+    await act(async () => { button!.click(); });
+  }
+
+  it('rebuilds an old same-language failed selection through the reader before retrying', async () => {
+    const occurrence = savedOccurrence();
+    await showSaved(occurrence);
+    await retrySaved();
+    expect(reader.retry).toHaveBeenCalledWith(occurrence);
+    expect(api.retryOccurrence).not.toHaveBeenCalled();
+  });
+
+  it('retries a same-language failed selection directly when explicit empty metadata is present', async () => {
+    const occurrence = savedOccurrence({ paragraphBreaks: [] });
+    await showSaved(occurrence);
+    await retrySaved();
+    expect(api.retryOccurrence).toHaveBeenCalledWith(occurrence.id);
+    expect(reader.retry).not.toHaveBeenCalled();
+  });
+
+  it('still rebuilds a language-changing failed selection with explicit metadata', async () => {
+    const occurrence = savedOccurrence({ language: 'ja', paragraphBreaks: [] });
+    await showSaved(occurrence);
+    await retrySaved();
+    expect(reader.retry).toHaveBeenCalledWith(occurrence);
+    expect(api.retryOccurrence).not.toHaveBeenCalled();
+  });
+
+  it.each(['completed', 'processing'] as const)('does not offer paragraph recovery for %s records', async status => {
+    const occurrence = savedOccurrence({
+      status,
+      ...(status === 'completed' ? { analysis: { kind: 'sentence', targetText: 'One.Two.', meaningZh: '一。二。' } } : {}),
+    });
+    await showSaved(occurrence);
+    expect([...host.querySelectorAll('button')].find(item => item.textContent === '重新解析')).toBeUndefined();
+    expect(reader.retry).not.toHaveBeenCalled();
+    expect(api.retryOccurrence).not.toHaveBeenCalled();
+  });
 });
 
 afterEach(async () => {

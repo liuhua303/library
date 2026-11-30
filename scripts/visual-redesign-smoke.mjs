@@ -250,8 +250,17 @@ try {
   await page.waitForTimeout(450);
   const saved=(await page.evaluate(()=>window.readerApi.listBooks())).find(book=>book.id===bookId).lastLocation;
   const savedPage=await page.locator('.reader-page-position').innerText();
+  const narrowLayoutSnapshot = async stage => measurements.push({ stage, frames: await page.locator('iframe').evaluateAll(frames => frames.map(frame => {
+    const doc = frame.contentDocument, body = doc?.body;
+    const style = body && doc.defaultView.getComputedStyle(body);
+    return { frame: frame.getAttribute('style'), rect: frame.getBoundingClientRect().toJSON(), body: body?.getAttribute('style'),
+      fontSize: style?.fontSize, lineHeight: style?.lineHeight, fontFamily: style?.fontFamily,
+      container: frame.closest('.epub-container')?.getAttribute('style') };
+  })) });
+  await narrowLayoutSnapshot('窄窗口离开前分页');
   await page.getByRole('button',{name:'返回书架',exact:true}).click();
   await openBookFromShelf(page,title);await readingFrame();await page.waitForTimeout(500);
+  await narrowLayoutSnapshot('窄窗口重开后分页');
   assert.equal(await page.locator('.reader-page-position').innerText(),savedPage,'同会话立即重开书籍应恢复刚才页码');
   assert.equal((await page.evaluate(()=>window.readerApi.listBooks())).find(book=>book.id===bookId).lastLocation,saved,'迟到的初始位置不得覆盖同会话续读位置');
   checks.push('翻页后返回书架并立即重开同一本书，页码与内容位置不回退');

@@ -414,7 +414,8 @@ export function App() {
     setRetryingIds(previous => new Set([...previous, id]));
     try {
       const occurrence = occurrences.find(item => item.id === id);
-      if (occurrence && (occurrence.language ?? 'en') !== (activeBook?.language ?? 'en')) {
+      if (occurrence && ((occurrence.language ?? 'en') !== (activeBook?.language ?? 'en')
+        || (occurrence.status === 'failed' && occurrence.paragraphBreaks === undefined))) {
         if (!readerRef.current) throw new Error('书籍尚未加载完成，请稍后重试。');
         await readerRef.current.retryOccurrence(occurrence);
       } else await window.readerApi.retryOccurrence(id);

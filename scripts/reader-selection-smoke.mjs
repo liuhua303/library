@@ -199,7 +199,7 @@ try {
   step('调整终点');
   const adjusted = await word('AdjustedEnd');
   await page.getByRole('button', { name: '调整终点', exact: true }).click();
-  await page.mouse.click(adjusted.x, adjusted.y);
+  await page.mouse.click(adjusted.after.x, adjusted.after.y);
   expected = await frame.evaluate(({ start, end }) => document.body.textContent.slice(start, end), { start: start.start, end: adjusted.end });
   await checkGeometry('调整终点后', expected);
   checks.push('调整选区终点后高亮仍只覆盖文字且不叠加');
@@ -227,7 +227,7 @@ try {
   const nextEnd = (await visibleWords())[12];
   assert.ok(nextEnd && nextEnd.end > adjusted.end, '下一页应提供更后的终点');
   await page.getByRole('button', { name: '调整终点', exact: true }).click();
-  await page.mouse.click(nextEnd.x, nextEnd.y);
+  await page.mouse.click(nextEnd.after.x, nextEnd.after.y);
   expected = await (await frameWithText()).evaluate(({ start, end }) => document.body.textContent.slice(start, end), { start: start.start, end: nextEnd.end });
   await checkGeometry('跨页扩展后', expected);
   checks.push('跨页保留并扩展选区后可见高亮不叠加');

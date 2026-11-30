@@ -167,6 +167,7 @@ export class ReaderStore {
       id: randomUUID(), bookId: input.bookId, selectedText: input.text, targetText: input.text,
       kind: input.kind, anchor: { ...input.anchor }, originalAnchor: { ...input.anchor },
       context: input.context, chapterTitle: input.chapterTitle, collectedAt: new Date().toISOString(),
+      ...(input.paragraphBreaks ? { paragraphBreaks: [...input.paragraphBreaks] } : {}),
       language: book.language === 'ja' ? 'ja' : 'en',
       status: 'pending', error: null, analysis: null,
     };
@@ -281,6 +282,8 @@ export class ReaderStore {
       occurrence.kind = replacement.kind;
       occurrence.context = replacement.context;
       occurrence.chapterTitle = replacement.chapterTitle;
+      if (replacement.paragraphBreaks) occurrence.paragraphBreaks = [...replacement.paragraphBreaks];
+      else delete occurrence.paragraphBreaks;
       occurrence.anchor = { ...replacement.anchor };
       occurrence.originalAnchor = { ...replacement.anchor };
       occurrence.language = book.language === 'ja' ? 'ja' : 'en';

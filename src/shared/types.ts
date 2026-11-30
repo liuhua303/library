@@ -56,6 +56,8 @@ export interface CollectInput {
   anchor: TextAnchor;
   context: string;
   chapterTitle: string;
+  /** Paragraph boundaries relative to text, without changing persisted anchors. */
+  paragraphBreaks?: number[];
 }
 
 export interface Occurrence {
@@ -69,6 +71,8 @@ export interface Occurrence {
   language?: SourceLanguage;
   context: string;
   chapterTitle: string;
+  /** UTF-16 offsets relative to selectedText; absent on older collections. */
+  paragraphBreaks?: number[];
   collectedAt: string;
   status: TaskStatus;
   error: string | null;

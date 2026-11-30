@@ -101,8 +101,9 @@ describe('Japanese context analysis', () => {
 
   it('keeps a sentence translation tied to the exact user selection', () => {
     const input = jaOccurrence('昨日は図書館へ行きました。', '昨日は図書館へ行きました。今日は家にいます。', { kind: 'sentence' });
-    expect(validateAnalysis({ kind: 'sentence', targetText: '改写的原文', meaningZh: '昨天去了图书馆。', reading: '不要保存', usage: '不要保存' }, input))
+    expect(validateAnalysis({ kind: 'sentence', targetText: input.selectedText, meaningZh: '昨天去了图书馆。', reading: '不要保存', usage: '不要保存' }, input))
       .toEqual({ kind: 'sentence', targetText: input.selectedText, meaningZh: '昨天去了图书馆。' });
+    expect(() => validateAnalysis({ kind: 'sentence', targetText: '改写的原文', meaningZh: '昨天去了图书馆。' }, input)).toThrow('完整选文');
   });
 
   it('does not accept a sentence-shaped result for a selected word', () => {

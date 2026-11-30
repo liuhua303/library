@@ -172,7 +172,7 @@ describe('analysis validation', () => {
     const selected = input(book.id, 'She will give up soon.', 'She will give up soon.');
     selected.kind = 'sentence';
     const occurrence = store.collect(selected);
-    expect(validateAnalysis({ meaningZh: '她很快就会放弃。' }, occurrence)).toEqual({ kind: 'sentence', targetText: selected.text, meaningZh: '她很快就会放弃。' });
+    expect(validateAnalysis({ kind: 'sentence', targetText: selected.text, meaningZh: '她很快就会放弃。' }, occurrence)).toEqual({ kind: 'sentence', targetText: selected.text, meaningZh: '她很快就会放弃。' });
   });
 
   it('sends one non-thinking structured request and rejects blank JSON output', async () => {

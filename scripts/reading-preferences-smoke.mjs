@@ -279,7 +279,10 @@ try {
   await waitSaved({ fontSize: initialFont });
   await dialog.getByRole('button', { name: '增大字号', exact: true }).click();
   await waitSaved({ fontSize: initialFont + 2 });
-  await (await readingFrame()).waitForFunction(size => getComputedStyle(document.body).fontSize === size + 'px', initialFont + 2);
+  await page.waitForFunction(size => [...document.querySelectorAll('iframe')].some(frame => {
+    const doc = frame.contentDocument;
+    return doc?.body && doc.defaultView.getComputedStyle(doc.body).fontSize === size + 'px';
+  }), initialFont + 2);
   assert.equal(await dialog.getByRole('button').count(), 9, '阅读设置仅包含关闭、两个字号按钮和六种主题');
   assert.equal(await dialog.getByLabel('LANGUAGE', { exact: true }).inputValue(), 'en');
   await page.screenshot({ path: join(artifacts, 'preferences-settings.png'), animations: 'disabled' });

@@ -84,7 +84,7 @@ p, h1, h2, h3 { margin: 0; }
 .entry-body { margin-top: 17px; }
 .occurrence-card + .occurrence-card { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 22px; }
 .context-number { display: block; font-size: 13px; margin-bottom: 10px; }
-.meaning-zh { font-size: 18px; line-height: 1.7; overflow-wrap: anywhere; }
+.meaning-zh { font-size: 18px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .definition-en { font-size: 15px; line-height: 1.75; margin-top: 13px; overflow-wrap: anywhere; }
 .entry-term:lang(ja), .source-context:lang(ja) { font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif; }
 .entry-reading { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; color: var(--reader-muted, #66666a); font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }

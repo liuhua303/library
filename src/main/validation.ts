@@ -35,7 +35,20 @@ export function validCollect(value: unknown): CollectInput {
   const context = validText(value.context, '上下文', 24_000);
   if (anchor.endOffset - anchor.contextStartOffset > context.length) throw new Error('上下文未包含完整选区。');
   const chapterTitle = validText(value.chapterTitle, '章节名称', 1000, true);
-  return { bookId, text, kind: value.kind as CollectInput['kind'], anchor, context, chapterTitle };
+  let paragraphBreaks: number[] | undefined;
+  if ('paragraphBreaks' in value) {
+    if (!Array.isArray(value.paragraphBreaks) || value.paragraphBreaks.length >= text.length) throw new Error('选文段落边界无效。');
+    let previous = 0;
+    paragraphBreaks = value.paragraphBreaks.map(offset => {
+      if (typeof offset !== 'number' || !Number.isSafeInteger(offset) || offset <= previous || offset >= text.length) throw new Error('选文段落边界无效。');
+      previous = offset;
+      return offset;
+    });
+  }
+  return {
+    bookId, text, kind: paragraphBreaks?.length ? 'sentence' : value.kind as CollectInput['kind'], anchor, context, chapterTitle,
+    ...(paragraphBreaks ? { paragraphBreaks } : {}),
+  };
 }
 
 export function validBookmark(value: unknown): BookmarkInput {

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "version": "0.5.0-dev.2",
+  "platform": "win32",
+  "arch": "x64",
+  "title": "阅间 · 阅读器",
+  "booksReadable": true,
+  "settingsReadable": true,
+  "executablePath": "D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.2\\win-unpacked\\阅间.exe",
+  "recordedAt": "2026-11-28T14:08:03.763Z"
+}

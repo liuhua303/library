@@ -51,10 +51,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install Chromium for layout tests
+        run: npx playwright install chromium
+
       - name: Run unit tests
         run: |
           mkdir -p artifacts
           npm test -- --reporter=default --reporter=json --outputFile=artifacts/unit-results.json
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          const result = JSON.parse(await readFile('artifacts/unit-results.json', 'utf8'));
+          const layout = result.testResults.find(test => test.name.replaceAll('\\', '/').endsWith('/tests/reader-layout.test.ts'));
+          assert.ok(layout?.assertionResults.length >= 18, 'Expected the complete reader layout test matrix');
+          assert.ok(layout.assertionResults.every(test => test.status === 'passed'), 'Reader layout tests must pass without skips');
+          NODE
 
       - name: Build trial DMG
         if: inputs.mode == 'trial'
@@ -109,6 +120,21 @@ jobs:
           MAC_OUTPUT: ${{ steps.output.outputs.directory }}
         run: node scripts/language-recovery-smoke.mjs "$MAC_OUTPUT/mac-arm64/阅间.app/Contents/MacOS/阅间"
 
+      - name: Check complete selection translations in packaged application
+        env:
+          MAC_OUTPUT: ${{ steps.output.outputs.directory }}
+        run: node scripts/translation-smoke.mjs "$MAC_OUTPUT/mac-arm64/阅间.app/Contents/MacOS/阅间"
+
+      - name: Check Japanese selection endpoints in packaged application
+        env:
+          MAC_OUTPUT: ${{ steps.output.outputs.directory }}
+        run: node scripts/japanese-selection-smoke.mjs "$MAC_OUTPUT/mac-arm64/阅间.app/Contents/MacOS/阅间"
+
+      - name: Check authored Japanese layouts and continuous selection
+        env:
+          MAC_OUTPUT: ${{ steps.output.outputs.directory }}
+        run: node scripts/japanese-layout-selection-smoke.mjs "$MAC_OUTPUT/mac-arm64/阅间.app/Contents/MacOS/阅间"
+
       - name: Record checksums and build identity
         env:
           MAC_OUTPUT: ${{ steps.output.outputs.directory }}
@@ -162,5 +188,11 @@ jobs:
             artifacts/japanese-*.png
             artifacts/language-recovery-result.json
             artifacts/language-recovery-*.png
+            artifacts/translation-result.json
+            artifacts/translation-*.png
+            artifacts/japanese-selection-result.json
+            artifacts/japanese-selection-*.png
+            artifacts/japanese-layout-selection-result.json
+            artifacts/japanese-layout-*.png
           if-no-files-found: ignore
           retention-days: 14

@@ -1,0 +1,243 @@
+{
+  "passed": true,
+  "version": "0.5.0-dev.2",
+  "runtime": {
+    "version": "45.5.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "mode": "development-build",
+  "executablePath": "D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\node_modules\\electron\\dist\\electron.exe",
+  "startedAt": "2026-11-29T10:43:18.946Z",
+  "recordedAt": "2026-11-29T10:43:36.125Z",
+  "timeZone": "Asia/Shanghai",
+  "userData": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\yuejian-translation-nJYVlE\\data",
+  "checks": [
+    "en 相邻三个段落无源码空白时，真实拖选收录保留全文及段落边界；三次首段-only响应被拒绝",
+    "en 手动重试同一记录后，一次完整回答生成全部三段中文，分段显示并可返回原文",
+    "ja 相邻三个段落无源码空白时，真实拖选收录保留全文及段落边界；三次首段-only响应被拒绝",
+    "ja 手动重试同一记录后，一次完整回答生成全部三段中文，分段显示并可返回原文",
+    "英日三段原文、UTF-16 段落边界和完整译文重启后保留，无自动重译或额外请求"
+  ],
+  "requests": [
+    {
+      "selection": "On Monday, Mara opened the blue notebook.On Tuesday, she planted three apple trees.On Wednesday, she watched the red boat leave.",
+      "kind": "sentence",
+      "selectedOffset": 24,
+      "context": "Complete English passageOn Monday, Mara opened the blue notebook.On Tuesday, she planted three apple trees.On Wednesday, she watched the red boat leave.",
+      "chapter": "Complete English passage",
+      "translationSegments": [
+        {
+          "id": 1,
+          "sourceText": "On Monday, Mara opened the blue notebook."
+        },
+        {
+          "id": 2,
+          "sourceText": "On Tuesday, she planted three apple trees."
+        },
+        {
+          "id": 3,
+          "sourceText": "On Wednesday, she watched the red boat leave."
+        }
+      ],
+      "max_tokens": 1400,
+      "complete": false
+    },
+    {
+      "selection": "On Monday, Mara opened the blue notebook.On Tuesday, she planted three apple trees.On Wednesday, she watched the red boat leave.",
+      "kind": "sentence",
+      "selectedOffset": 24,
+      "context": "Complete English passageOn Monday, Mara opened the blue notebook.On Tuesday, she planted three apple trees.On Wednesday, she watched the red boat leave.",
+      "chapter": "Complete English passage",
+      "translationSegments": [
+        {
+          "id": 1,
+          "sourceText": "On Monday, Mara opened the blue notebook."
+        },
+        {
+          "id": 2,
+          "sourceText": "On Tuesday, she planted three apple trees."
+        },
+        {
+          "id": 3,
+          "sourceText": "On Wednesday, she watched the red boat leave."
+        }
+      ],
+      "max_tokens": 1400,
+      "complete": false
+    },
+    {
+      "selection": "On Monday, Mara opened the blue notebook.On Tuesday, she planted three apple trees.On Wednesday, she watched the red boat leave.",
+      "kind": "sentence",
+      "selectedOffset": 24,
+      "context": "Complete English passageOn Monday, Mara opened the blue notebook.On Tuesday, she planted three apple trees.On Wednesday, she watched the red boat leave.",
+      "chapter": "Complete English passage",
+      "translationSegments": [
+        {
+          "id": 1,
+          "sourceText": "On Monday, Mara opened the blue notebook."
+        },
+        {
+          "id": 2,
+          "sourceText": "On Tuesday, she planted three apple trees."
+        },
+        {
+          "id": 3,
+          "sourceText": "On Wednesday, she watched the red boat leave."
+        }
+      ],
+      "max_tokens": 1400,
+      "complete": false
+    },
+    {
+      "selection": "On Monday, Mara opened the blue notebook.On Tuesday, she planted three apple trees.On Wednesday, she watched the red boat leave.",
+      "kind": "sentence",
+      "selectedOffset": 24,
+      "context": "Complete English passageOn Monday, Mara opened the blue notebook.On Tuesday, she planted three apple trees.On Wednesday, she watched the red boat leave.",
+      "chapter": "Complete English passage",
+      "translationSegments": [
+        {
+          "id": 1,
+          "sourceText": "On Monday, Mara opened the blue notebook."
+        },
+        {
+          "id": 2,
+          "sourceText": "On Tuesday, she planted three apple trees."
+        },
+        {
+          "id": 3,
+          "sourceText": "On Wednesday, she watched the red boat leave."
+        }
+      ],
+      "max_tokens": 1400,
+      "complete": true
+    },
+    {
+      "selection": "月曜日、真理は青いノートを開きました。火曜日、彼女はリンゴの木を三本植えました。水曜日、彼女は赤い船が出ていくのを見ました。",
+      "kind": "sentence",
+      "selectedOffset": 8,
+      "context": "日文多段翻译测试月曜日、真理は青いノートを開きました。火曜日、彼女はリンゴの木を三本植えました。水曜日、彼女は赤い船が出ていくのを見ました。",
+      "chapter": "日文多段翻译测试",
+      "sourceLanguage": "ja",
+      "translationSegments": [
+        {
+          "id": 1,
+          "sourceText": "月曜日、真理は青いノートを開きました。"
+        },
+        {
+          "id": 2,
+          "sourceText": "火曜日、彼女はリンゴの木を三本植えました。"
+        },
+        {
+          "id": 3,
+          "sourceText": "水曜日、彼女は赤い船が出ていくのを見ました。"
+        }
+      ],
+      "max_tokens": 1400,
+      "complete": false
+    },
+    {
+      "selection": "月曜日、真理は青いノートを開きました。火曜日、彼女はリンゴの木を三本植えました。水曜日、彼女は赤い船が出ていくのを見ました。",
+      "kind": "sentence",
+      "selectedOffset": 8,
+      "context": "日文多段翻译测试月曜日、真理は青いノートを開きました。火曜日、彼女はリンゴの木を三本植えました。水曜日、彼女は赤い船が出ていくのを見ました。",
+      "chapter": "日文多段翻译测试",
+      "sourceLanguage": "ja",
+      "translationSegments": [
+        {
+          "id": 1,
+          "sourceText": "月曜日、真理は青いノートを開きました。"
+        },
+        {
+          "id": 2,
+          "sourceText": "火曜日、彼女はリンゴの木を三本植えました。"
+        },
+        {
+          "id": 3,
+          "sourceText": "水曜日、彼女は赤い船が出ていくのを見ました。"
+        }
+      ],
+      "max_tokens": 1400,
+      "complete": false
+    },
+    {
+      "selection": "月曜日、真理は青いノートを開きました。火曜日、彼女はリンゴの木を三本植えました。水曜日、彼女は赤い船が出ていくのを見ました。",
+      "kind": "sentence",
+      "selectedOffset": 8,
+      "context": "日文多段翻译测试月曜日、真理は青いノートを開きました。火曜日、彼女はリンゴの木を三本植えました。水曜日、彼女は赤い船が出ていくのを見ました。",
+      "chapter": "日文多段翻译测试",
+      "sourceLanguage": "ja",
+      "translationSegments": [
+        {
+          "id": 1,
+          "sourceText": "月曜日、真理は青いノートを開きました。"
+        },
+        {
+          "id": 2,
+          "sourceText": "火曜日、彼女はリンゴの木を三本植えました。"
+        },
+        {
+          "id": 3,
+          "sourceText": "水曜日、彼女は赤い船が出ていくのを見ました。"
+        }
+      ],
+      "max_tokens": 1400,
+      "complete": false
+    },
+    {
+      "selection": "月曜日、真理は青いノートを開きました。火曜日、彼女はリンゴの木を三本植えました。水曜日、彼女は赤い船が出ていくのを見ました。",
+      "kind": "sentence",
+      "selectedOffset": 8,
+      "context": "日文多段翻译测试月曜日、真理は青いノートを開きました。火曜日、彼女はリンゴの木を三本植えました。水曜日、彼女は赤い船が出ていくのを見ました。",
+      "chapter": "日文多段翻译测试",
+      "sourceLanguage": "ja",
+      "translationSegments": [
+        {
+          "id": 1,
+          "sourceText": "月曜日、真理は青いノートを開きました。"
+        },
+        {
+          "id": 2,
+          "sourceText": "火曜日、彼女はリンゴの木を三本植えました。"
+        },
+        {
+          "id": 3,
+          "sourceText": "水曜日、彼女は赤い船が出ていくのを見ました。"
+        }
+      ],
+      "max_tokens": 1400,
+      "complete": true
+    }
+  ],
+  "measurements": [
+    {
+      "language": "en",
+      "text": "星期一，玛拉打开了蓝色笔记本。\n\n星期二，她种下了三棵苹果树。\n\n星期三，她看着红色小船离开。",
+      "whiteSpace": "pre-wrap",
+      "height": 152.96875,
+      "lineHeight": 30.6
+    },
+    {
+      "language": "ja",
+      "text": "星期一，真理打开了蓝色笔记本。\n\n星期二，她种下了三棵苹果树。\n\n星期三，她看着红色小船离开。",
+      "whiteSpace": "pre-wrap",
+      "height": 152.96875,
+      "lineHeight": 30.6
+    },
+    {
+      "language": "en",
+      "text": "星期一，玛拉打开了蓝色笔记本。\n\n星期二，她种下了三棵苹果树。\n\n星期三，她看着红色小船离开。",
+      "whiteSpace": "pre-wrap",
+      "height": 152.96875,
+      "lineHeight": 30.6
+    },
+    {
+      "language": "ja",
+      "text": "星期一，真理打开了蓝色笔记本。\n\n星期二，她种下了三棵苹果树。\n\n星期三，她看着红色小船离开。",
+      "whiteSpace": "pre-wrap",
+      "height": 152.96875,
+      "lineHeight": 30.6
+    }
+  ],
+  "errors": []
+}

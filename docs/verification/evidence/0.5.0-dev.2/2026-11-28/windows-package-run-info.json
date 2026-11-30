@@ -1,0 +1,64 @@
+{
+  "version": "0.5.0-dev.2",
+  "recordedAt": "2026-11-28T14:10:07.526Z",
+  "timeZone": "Asia/Shanghai",
+  "baseCommit": "a42fb2615203f32d63ec33ae9a80ad1b36664c9c",
+  "workspace": "Application code, tests and documents modified, not committed.",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.12.0",
+    "electron": "45.5.0"
+  },
+  "command": "node node_modules/electron-builder/cli.js --win nsis --x64 --config.electronDist=node_modules/electron/dist --config.directories.output=release/0.5.0-dev.2",
+  "installer": {
+    "file": "release/0.5.0-dev.2/Yuejian-Setup-0.5.0-dev.2.exe",
+    "sha256": "3C2C0480486319B36D8DE225B25C521B8E2B806B7B7C9C6F0F615B8E62812A90"
+  },
+  "asar": {
+    "file": "release/0.5.0-dev.2/win-unpacked/resources/app.asar",
+    "sha256": "EC1BFC6462D2A72DB953D7CDB3E39B04109379E9DE7A795DE12D1293374B9E9F"
+  },
+  "sourceHashesUnchanged": true,
+  "packagedResourcesMatchBuild": [
+    "app/main.cjs",
+    "app/preload.cjs",
+    "app/renderer/index.html",
+    "app/renderer/assets/index-Bav0PKJI.js",
+    "app/renderer/assets/index-Df2YR51C.css"
+  ],
+  "checks": [
+    {
+      "file": "packaged-package-result.json",
+      "passed": true
+    },
+    {
+      "file": "packaged-translation-result.json",
+      "passed": true
+    },
+    {
+      "file": "packaged-japanese-result.json",
+      "passed": true
+    },
+    {
+      "file": "packaged-language-recovery-result.json",
+      "passed": true
+    },
+    {
+      "file": "packaged-reading-preferences-result.json",
+      "passed": true
+    }
+  ],
+  "visualInspection": {
+    "files": [
+      "packaged-translation-en.png",
+      "packaged-translation-ja.png"
+    ],
+    "result": "Viewed both screenshots; all three translated paragraphs are visible and separated."
+  },
+  "notRun": [
+    "Windows installation wizard, upgrade and uninstall",
+    "Mac build or native checks",
+    "Real paid API and translation quality acceptance"
+  ]
+}
