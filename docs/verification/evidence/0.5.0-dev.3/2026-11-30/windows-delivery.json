@@ -1,0 +1,155 @@
+{
+  "version": "0.5.0-dev.3",
+  "platform": "win32",
+  "arch": "x64",
+  "recordedAt": "2026-11-30T08:56:16.939Z",
+  "timeZone": "Asia/Shanghai",
+  "passed": true,
+  "installer": {
+    "kind": "installer",
+    "path": "D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.3\\Yuejian-Setup-0.5.0-dev.3.exe",
+    "bytes": 128065545,
+    "sha256": "5B23504E236A1D921856E24A61CE00FC307CBD60EEB1DA4F0A51D646FA81237B",
+    "mz": true,
+    "pe": true,
+    "peMachine": "0x14c"
+  },
+  "application": {
+    "kind": "application",
+    "path": "D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.3\\win-unpacked\\阅间.exe",
+    "bytes": 250417664,
+    "sha256": "E58C968677B38F21B9DF54DD1D8ADF0A6848DBDFD12C1D984EAB0098B03AA950",
+    "mz": true,
+    "pe": true,
+    "peMachine": "0x8664"
+  },
+  "asar": {
+    "kind": "asar",
+    "path": "D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.3\\win-unpacked\\resources\\app.asar",
+    "bytes": 56155520,
+    "sha256": "684F27A420FBF9913BD60C06F320E569D5B0B0EE7A72A525E73087F4AA0B639B"
+  },
+  "resourceVersions": {
+    "installer": {
+      "fileVersion": "0.5.0-dev.3",
+      "productVersion": "0.5.0-dev.3",
+      "productName": "阅间"
+    },
+    "application": {
+      "fileVersion": "45.5.0",
+      "productVersion": "45.5.0",
+      "productName": "Electron"
+    }
+  },
+  "runtime": {
+    "passed": true,
+    "version": "0.5.0-dev.3",
+    "platform": "win32",
+    "arch": "x64",
+    "title": "阅间 · 阅读器",
+    "booksReadable": true,
+    "settingsReadable": true,
+    "executablePath": "D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.3\\win-unpacked\\阅间.exe",
+    "recordedAt": "2026-11-30T08:52:52.902Z"
+  },
+  "sourceChecks": {
+    "passed": true,
+    "count": 12,
+    "manifest": "D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\artifacts\\dev3-source-checks\\run-info.json",
+    "log": "D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\artifacts\\dev3-source-e2e.log"
+  },
+  "packagedChecks": {
+    "passed": true,
+    "count": 7,
+    "manifest": "D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\artifacts\\dev3-windows-checks\\run-info.json",
+    "checks": [
+      {
+        "id": "package",
+        "passed": true,
+        "runtimeVersion": "0.5.0-dev.3",
+        "startedAt": "2026-11-30T08:52:50.857Z",
+        "completedAt": "2026-11-30T08:52:53.262Z",
+        "log": "artifacts/dev3-windows-package.log"
+      },
+      {
+        "id": "reading-preferences",
+        "passed": true,
+        "runtimeVersion": "0.5.0-dev.3",
+        "startedAt": "2026-11-30T08:52:53.263Z",
+        "completedAt": "2026-11-30T08:53:05.183Z",
+        "log": "artifacts/dev3-windows-reading-preferences.log"
+      },
+      {
+        "id": "japanese",
+        "passed": true,
+        "runtimeVersion": "0.5.0-dev.3",
+        "startedAt": "2026-11-30T08:53:05.184Z",
+        "completedAt": "2026-11-30T08:53:12.409Z",
+        "log": "artifacts/dev3-windows-japanese.log"
+      },
+      {
+        "id": "language-recovery",
+        "passed": true,
+        "runtimeVersion": "0.5.0-dev.3",
+        "startedAt": "2026-11-30T08:53:12.409Z",
+        "completedAt": "2026-11-30T08:53:16.250Z",
+        "log": "artifacts/dev3-windows-language-recovery.log"
+      },
+      {
+        "id": "translation",
+        "passed": true,
+        "runtimeVersion": "0.5.0-dev.3",
+        "startedAt": "2026-11-30T08:53:16.251Z",
+        "completedAt": "2026-11-30T08:53:33.771Z",
+        "log": "artifacts/dev3-windows-translation.log"
+      },
+      {
+        "id": "japanese-selection",
+        "passed": true,
+        "runtimeVersion": "0.5.0-dev.3",
+        "startedAt": "2026-11-30T08:53:33.772Z",
+        "completedAt": "2026-11-30T08:54:36.778Z",
+        "log": "artifacts/dev3-windows-japanese-selection.log"
+      },
+      {
+        "id": "japanese-layout-selection",
+        "passed": true,
+        "runtimeVersion": "0.5.0-dev.3",
+        "startedAt": "2026-11-30T08:54:36.779Z",
+        "completedAt": "2026-11-30T08:55:39.875Z",
+        "log": "artifacts/dev3-windows-japanese-layout-selection.log"
+      }
+    ]
+  },
+  "selection": {
+    "completeEndpointRegression": true,
+    "visibleGraphemes": 806,
+    "endpointProbes": 1612,
+    "mismatches": 0
+  },
+  "layouts": {
+    "caseCount": 7,
+    "cases": [
+      "horizontal-opf-rtl",
+      "html-vertical-rl",
+      "html-vertical-lr",
+      "body-vertical-rl",
+      "body-vertical-lr",
+      "wrapper-vertical-rl",
+      "wrapper-vertical-lr"
+    ],
+    "allPassed": true
+  },
+  "limits": {
+    "installerWizardRun": false,
+    "upgradeInstallRun": false,
+    "uninstallRun": false,
+    "paidApiCalled": false,
+    "personalLibraryUsed": false
+  },
+  "notes": [
+    "NSIS安装包资源版本与实际应用运行时均为0.5.0-dev.3。",
+    "内部阅间.exe保留Electron45.5.0资源版本与名称，因为当前配置signAndEditExecutable=false；应用自身版本由包内package.json提供，已实际启动核对。",
+    "本轮只检查最终包内程序，未执行安装向导、覆盖安装或卸载；测试使用隔离临时书架、自编EPUB与模拟API。"
+  ]
+}

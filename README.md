@@ -2,9 +2,9 @@
 
 本地阅读器，提供 Windows 版和 M 系列 Mac 试用包。阅读时快速收录词句，后台结合原文生成释义，按书籍保存在单词本中。
 
-当前先完善功能与修复问题，每次改动继续测试，安装包在集中交付阶段统一制作；具体约定见[开发迭代与集中交付](./docs/development.md#开发迭代与集中交付)。下方已生成的试用包与验证记录保留其原版本归属。
+当前先完善功能与修复问题，每次改动继续测试，安装包在集中交付阶段统一制作；本次按用户要求已完成 `0.5.0-dev.3` 两平台打包，具体约定见[开发迭代与集中交付](./docs/development.md#开发迭代与集中交付)。下方已生成的试用包与验证记录保留其原版本归属。
 
-当前开发与打包版本为 `0.5.0-dev.3`，在 `codex/japanese-support` 分支集中制作 Windows x64 与 Mac arm64 试用包，包含完整选文翻译、日文横竖排分页及统一字符选区修复。用户已反馈日文书籍可以正常选中；此反馈不代表其他功能逐项验收。当前打包进度及最终产物见 [0.5.0-dev.3 验证报告](./docs/verification/0.5.0-dev.3.md)，源码修复的分轮记录见 [0.5.0-dev.2](./docs/verification/0.5.0-dev.2.md)。不合并 `main`；`v0.4.0-dev.1` 保留历史已检查版本。
+当前开发与打包版本为 `0.5.0-dev.3`，在 `codex/japanese-support` 分支已生成并检查 Windows x64 与 Mac arm64 试用包，包含完整选文翻译、日文横竖排分页及统一字符选区修复。用户已反馈日文书籍可以正常选中；此反馈不代表其他功能逐项验收。当前打包进度及最终产物见 [0.5.0-dev.3 验证报告](./docs/verification/0.5.0-dev.3.md)，源码修复的分轮记录见 [0.5.0-dev.2](./docs/verification/0.5.0-dev.2.md)。不合并 `main`；`v0.4.0-dev.1` 保留历史已检查版本。
 
 前次完整选文翻译修复生成的 Windows 包位于 `release/0.5.0-dev.2/Yuejian-Setup-0.5.0-dev.2.exe`，当次源码与最终包检查见版本报告。该包不包含后续日文选区定位修复；真实模型翻译质量和安装流程仍需试用。
 
@@ -18,11 +18,14 @@
 
 ## 安装使用
 
-当前正在准备 `0.5.0-dev.3` 试用包，Windows 安装包目标为 `release/0.5.0-dev.3/Yuejian-Setup-0.5.0-dev.3.exe`；Mac 通过 GitHub Actions 生成。产物只有完成对应平台检查后才列为可交付，实际状态见[本版报告](./docs/verification/0.5.0-dev.3.md)。安装包无需 Node.js。
+当前试用版本为 `0.5.0-dev.3`，包含完整选文翻译与日文横竖排选区修复，更新日期为 2026-11-30。Windows 与 Mac 的实际自动检查、安装包哈希及未验证范围见[本版报告](./docs/verification/0.5.0-dev.3.md)。安装包无需 Node.js。
 
-Mac 只面向 Apple Silicon（M 系列、arm64），要求 macOS 13 或更新版本。沿用 ad-hoc 临时签名、未公证的试用方式；正式 Developer ID 与公证尚未配置，原生安装及 Keychain 等人工验收单独记录。
+- Windows x64：`release/0.5.0-dev.3/Yuejian-Setup-0.5.0-dev.3.exe`。
+- Mac M 系列 arm64：`release/0.5.0-dev.3/Yuejian-0.5.0-dev.3-mac-arm64-local.dmg`，或登录 GitHub 下载[本次 Mac artifact](https://github.com/liuhua303/library/actions/runs/46387474839/artifacts/15361986592)，解压 ZIP 得到 DMG。云端保留至北京时间 2026-12-14 17:15；本地文件不受此保留期限制。
 
-源码位于 [GitHub 仓库](https://github.com/liuhua303/library)；Mac 构建需要先同步当前开发分支。历史 `0.4.0-dev.1` 稳定试用包及用户反馈保留在[历史报告](./docs/verification/0.4.0-dev.1.md)，不把它当作已包含日语适配和本轮修复的安装包。
+Mac 要求 macOS 13 或更新版本，不提供 Intel 或 universal 包。本版采用 ad-hoc 临时签名、未公证；已在云端 Apple Silicon 机器上完成构建与包内应用检查。正式 Developer ID 与公证、Windows 安装向导、Mac DMG 安装及真实 Keychain 等人工验收仍未完成。
+
+源码和验证记录已同步至 [GitHub 开发分支](https://github.com/liuhua303/library/tree/codex/japanese-support)，未合并 `main`，未创建 GitHub Release。`main` 与标签 `v0.4.0-dev.1` 保留历史版本，其用户反馈和产物归属见[历史报告](./docs/verification/0.4.0-dev.1.md)。
 
 导入自己的 EPUB，或先使用 [自编测试读物](./samples/reading-demo.epub)。在书架的“设置”中填写自己的 DeepSeek API 密钥；未配置密钥或离线时仍可阅读和收录，解析任务等待配置与联网后继续。个人书架、书签、阅读设置、单词本和密钥保存在本机应用用户数据目录，卸载默认保留数据。
 
@@ -79,7 +82,7 @@ npm run dev
 
 ## 当前交付
 
-`0.5.0-dev.3` 当前正在构建与检查，最终下载入口及哈希集中写入[本版报告](./docs/verification/0.5.0-dev.3.md)。
+`0.5.0-dev.3` 两平台安装包已生成并通过自动检查，文件位于 `release/0.5.0-dev.3/`，下载入口和哈希集中写入[本版报告](./docs/verification/0.5.0-dev.3.md)。
 
 ### 历史稳定版
 

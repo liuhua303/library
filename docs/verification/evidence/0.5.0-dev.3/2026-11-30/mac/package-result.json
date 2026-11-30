@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "version": "0.5.0-dev.3",
+  "platform": "darwin",
+  "arch": "arm64",
+  "title": "阅间 · 阅读器",
+  "booksReadable": true,
+  "settingsReadable": true,
+  "executablePath": "/Users/runner/work/library/library/release/mac-arm64-local/mac-arm64/阅间.app/Contents/MacOS/阅间",
+  "recordedAt": "2026-11-30T09:09:31.607Z"
+}

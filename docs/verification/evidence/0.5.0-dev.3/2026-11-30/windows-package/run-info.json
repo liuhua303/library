@@ -1,0 +1,333 @@
+{
+  "version": "0.5.0-dev.3",
+  "executable": "D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.3\\win-unpacked\\阅间.exe",
+  "timeZone": "Asia/Shanghai",
+  "startedAt": "2026-11-30T08:52:50.855Z",
+  "passed": true,
+  "checks": [
+    {
+      "id": "package",
+      "command": "node scripts/check-package.mjs \"D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.3\\win-unpacked\\阅间.exe\"",
+      "startedAt": "2026-11-30T08:52:50.857Z",
+      "completedAt": "2026-11-30T08:52:53.262Z",
+      "exitCode": 0,
+      "passed": true,
+      "runtimeVersion": "0.5.0-dev.3",
+      "reportedVersion": "0.5.0-dev.3",
+      "files": [
+        {
+          "file": "package/package-result.json",
+          "bytes": 334,
+          "sha256": "01272946f178d92c980ac879f0c65e826a4e62444659ee76a25a65bfb0e382e6"
+        },
+        {
+          "file": "package/packaged-startup.png",
+          "bytes": 10438,
+          "sha256": "4291a2ab2e7a84f3f1de63f667444ae804322fefe231a201377a5f6824545aab"
+        }
+      ],
+      "log": "artifacts/dev3-windows-package.log"
+    },
+    {
+      "id": "reading-preferences",
+      "command": "node scripts/reading-preferences-smoke.mjs \"D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.3\\win-unpacked\\阅间.exe\"",
+      "startedAt": "2026-11-30T08:52:53.263Z",
+      "completedAt": "2026-11-30T08:53:05.183Z",
+      "exitCode": 0,
+      "passed": true,
+      "runtimeVersion": "0.5.0-dev.3",
+      "reportedVersion": "0.5.0-dev.3",
+      "errors": [],
+      "files": [
+        {
+          "file": "reading-preferences/preferences-navigation.png",
+          "bytes": 184537,
+          "sha256": "f99b4d44aa96a2ca4938e1940cf473bc9fe4bca17c2aaf5da9a7d06c6b5e143e"
+        },
+        {
+          "file": "reading-preferences/preferences-notebook-bold.png",
+          "bytes": 137870,
+          "sha256": "7b4c1cca3baf4fa4d3ce41ca3ad3ac6fe79d30fb96c6664f122e554156c57ba8"
+        },
+        {
+          "file": "reading-preferences/preferences-notebook-calm.png",
+          "bytes": 173351,
+          "sha256": "fcd5b50f3d0e25f985e35d253422827a350108b58ffc6af623aab851de1edb2a"
+        },
+        {
+          "file": "reading-preferences/preferences-notebook-focus.png",
+          "bytes": 163316,
+          "sha256": "a220e90368c4af5a729ca46d4987ad1befff17d2b544ee1fe458f866a3101ecf"
+        },
+        {
+          "file": "reading-preferences/preferences-notebook-original.png",
+          "bytes": 144767,
+          "sha256": "14c03c72a740dd9c324e03a05a91a1c48c1658ee43f46a8eec92e6f147474694"
+        },
+        {
+          "file": "reading-preferences/preferences-notebook-paper.png",
+          "bytes": 168395,
+          "sha256": "4560a002652d890ff09aaf3cf57e38e0e13d4e236986393809b80f400e063cd7"
+        },
+        {
+          "file": "reading-preferences/preferences-notebook-quiet.png",
+          "bytes": 166986,
+          "sha256": "558a4eb3ae0bade5a405b36274f37fa1e4b332373673caeb8351390d57f1e555"
+        },
+        {
+          "file": "reading-preferences/preferences-quiet.png",
+          "bytes": 125295,
+          "sha256": "be2290aa5770814d2f49f8cee0a24be677996b8b9b7d76befea54e5189dd2f7e"
+        },
+        {
+          "file": "reading-preferences/preferences-settings-panel.png",
+          "bytes": 27395,
+          "sha256": "b8d5209603098f781a4702a00d2fda9cfc95ad042a84d1a954fb13fb7b511c81"
+        },
+        {
+          "file": "reading-preferences/preferences-settings.png",
+          "bytes": 139662,
+          "sha256": "2b69bd95fe9cc57f306a62f895740069f2336182449450c56ad0f75511f508ed"
+        },
+        {
+          "file": "reading-preferences/preferences-shelf.png",
+          "bytes": 24731,
+          "sha256": "475d9a065308e8cfe6e2e95db0ef1f922cec89de6881721b79c967d94045ad10"
+        },
+        {
+          "file": "reading-preferences/reading-preferences-result.json",
+          "bytes": 49859,
+          "sha256": "0be6c65fd03ddc8719b4965602a75a3f6d9e52b088eed195ba7550a2cc284b21"
+        }
+      ],
+      "log": "artifacts/dev3-windows-reading-preferences.log"
+    },
+    {
+      "id": "japanese",
+      "command": "node scripts/japanese-smoke.mjs \"D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.3\\win-unpacked\\阅间.exe\"",
+      "startedAt": "2026-11-30T08:53:05.184Z",
+      "completedAt": "2026-11-30T08:53:12.409Z",
+      "exitCode": 0,
+      "passed": true,
+      "runtimeVersion": "0.5.0-dev.3",
+      "reportedVersion": "0.5.0-dev.3",
+      "errors": [],
+      "files": [
+        {
+          "file": "japanese/japanese-english-regression.png",
+          "bytes": 136908,
+          "sha256": "729a437b075f486f45c3a3bcebb14b20d39e446d61dddc476bdde57b5a5b89d3"
+        },
+        {
+          "file": "japanese/japanese-language.png",
+          "bytes": 150432,
+          "sha256": "58045dfa08cc9ba0240eb1be2ddc21fd93e6f42e7ef640cbf20834d6c92edc26"
+        },
+        {
+          "file": "japanese/japanese-quiet.png",
+          "bytes": 157838,
+          "sha256": "3eeba45fdbca4c29b0bd8a0797af68cd505840cc9344e6a1658bca1198de2472"
+        },
+        {
+          "file": "japanese/japanese-restored.png",
+          "bytes": 205752,
+          "sha256": "0992acde867121410cb73d726bf198f10db9a68142bfed269b00b0cdcaf1cbd9"
+        },
+        {
+          "file": "japanese/japanese-result.json",
+          "bytes": 9086,
+          "sha256": "ca60c773fc7f85a14176f1e4d5097525135e9c020fde801fae3631040d3517be"
+        },
+        {
+          "file": "japanese/japanese-sentence-source.png",
+          "bytes": 145339,
+          "sha256": "adfcf6068344ccc9830392022a6fd89fdd8edef786453c99eb04f65cb9bb047f"
+        },
+        {
+          "file": "japanese/japanese-word.png",
+          "bytes": 201477,
+          "sha256": "7da0af93400ee651cf949609ea8b1f4f56dbbf66812bf3c0e7eea7fbd6a79a25"
+        }
+      ],
+      "log": "artifacts/dev3-windows-japanese.log"
+    },
+    {
+      "id": "language-recovery",
+      "command": "node scripts/language-recovery-smoke.mjs \"D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.3\\win-unpacked\\阅间.exe\"",
+      "startedAt": "2026-11-30T08:53:12.409Z",
+      "completedAt": "2026-11-30T08:53:16.250Z",
+      "exitCode": 0,
+      "passed": true,
+      "runtimeVersion": "0.5.0-dev.3",
+      "reportedVersion": "0.5.0-dev.3",
+      "errors": [],
+      "files": [
+        {
+          "file": "language-recovery/language-recovery-result.json",
+          "bytes": 6125,
+          "sha256": "6090964d3c9148cbde2585f320782dd3cec1dfa353314b0fe7e04c78212012eb"
+        },
+        {
+          "file": "language-recovery/language-recovery-source.png",
+          "bytes": 126622,
+          "sha256": "a505aa7f0f2ef0f2a13f8745a215cdf1c8def6eda5058ef736d33dca6a3fe16f"
+        }
+      ],
+      "log": "artifacts/dev3-windows-language-recovery.log"
+    },
+    {
+      "id": "translation",
+      "command": "node scripts/translation-smoke.mjs \"D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.3\\win-unpacked\\阅间.exe\"",
+      "startedAt": "2026-11-30T08:53:16.251Z",
+      "completedAt": "2026-11-30T08:53:33.771Z",
+      "exitCode": 0,
+      "passed": true,
+      "runtimeVersion": "0.5.0-dev.3",
+      "reportedVersion": "0.5.0-dev.3",
+      "errors": [],
+      "files": [
+        {
+          "file": "translation/translation-en.png",
+          "bytes": 61114,
+          "sha256": "d5836e19d096e9146e9649e9d14c8a89b7480647345706c1b815f60b92d60bd5"
+        },
+        {
+          "file": "translation/translation-ja.png",
+          "bytes": 70100,
+          "sha256": "d76a7e3a1436977fee1d9f2270bf3e54ee9718a78cc8436073845190fd3814c9"
+        },
+        {
+          "file": "translation/translation-result.json",
+          "bytes": 9912,
+          "sha256": "5e557b8cc1543b25cf88628f671047cdf5595c7c92165d7d22537a1d05787706"
+        }
+      ],
+      "log": "artifacts/dev3-windows-translation.log"
+    },
+    {
+      "id": "japanese-selection",
+      "command": "node scripts/japanese-selection-smoke.mjs \"D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.3\\win-unpacked\\阅间.exe\"",
+      "startedAt": "2026-11-30T08:53:33.772Z",
+      "completedAt": "2026-11-30T08:54:36.778Z",
+      "exitCode": 0,
+      "passed": true,
+      "runtimeVersion": "0.5.0-dev.3",
+      "reportedVersion": "0.5.0-dev.3",
+      "errors": [],
+      "files": [
+        {
+          "file": "japanese-selection/japanese-selection-adjust-end.png",
+          "bytes": 277088,
+          "sha256": "430351c3aad92ee4247e69893d33177c7f4a1a6826c3a2c965e11b7bd96e8c7c"
+        },
+        {
+          "file": "japanese-selection/japanese-selection-cross-page.png",
+          "bytes": 329745,
+          "sha256": "2977588751aaa922c680f3074bcfa193f3f6fde7c03bba6becc9f6d834b6da2b"
+        },
+        {
+          "file": "japanese-selection/japanese-selection-endpoint-after-blank.png",
+          "bytes": 253337,
+          "sha256": "fcc72622d7dd8c39015f6de2d20dda826281b0f53c94eea3ca77eab9a288afd6"
+        },
+        {
+          "file": "japanese-selection/japanese-selection-endpoint-center.png",
+          "bytes": 252145,
+          "sha256": "73180fdd15925b8b537b1330f6ec739c0e0f26984742c06e5943965ccf2164a3"
+        },
+        {
+          "file": "japanese-selection/japanese-selection-endpoint-right-half.png",
+          "bytes": 252285,
+          "sha256": "09b2a7d4d91d3941cc6db732fd920638bf4c424d3a3e898d5398babdbefd44db"
+        },
+        {
+          "file": "japanese-selection/japanese-selection-endpoint-scan.png",
+          "bytes": 295375,
+          "sha256": "35b79c576bf2af6765a9cc1052123b86ea053db3300adf5527a8683427e3085c"
+        },
+        {
+          "file": "japanese-selection/japanese-selection-font-changed.png",
+          "bytes": 277447,
+          "sha256": "74c8d359ac7c9120ea814cdb0141680ff4aacb55e19ecc2bb9f69cf907eb1554"
+        },
+        {
+          "file": "japanese-selection/japanese-selection-initial.png",
+          "bytes": 277682,
+          "sha256": "f4e5189b6f6d7573663f44bd7322d7522958908c8f4aec76eb96a01f3459c6da"
+        },
+        {
+          "file": "japanese-selection/japanese-selection-result.json",
+          "bytes": 793425,
+          "sha256": "75fdd5b12d507e3fab1446a8052630ff269b4c9938d511e6a2b2d74a866b5882"
+        },
+        {
+          "file": "japanese-selection/japanese-selection-start-handle.png",
+          "bytes": 279400,
+          "sha256": "2d6feee61c1a111c394ab0f4722979dc193a778e350ee7629cbd369fc41d2719"
+        },
+        {
+          "file": "japanese-selection/japanese-selection-start-restored.png",
+          "bytes": 279988,
+          "sha256": "a46ad7f64bef35ada405b60b4df9d87deccfddbeb56430b2973d072e8929d3da"
+        }
+      ],
+      "log": "artifacts/dev3-windows-japanese-selection.log"
+    },
+    {
+      "id": "japanese-layout-selection",
+      "command": "node scripts/japanese-layout-selection-smoke.mjs \"D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\release\\0.5.0-dev.3\\win-unpacked\\阅间.exe\"",
+      "startedAt": "2026-11-30T08:54:36.779Z",
+      "completedAt": "2026-11-30T08:55:39.875Z",
+      "exitCode": 0,
+      "passed": true,
+      "runtimeVersion": "0.5.0-dev.3",
+      "reportedVersion": "0.5.0-dev.3",
+      "cases": 7,
+      "errors": [],
+      "files": [
+        {
+          "file": "japanese-layout-selection/japanese-layout-body-vertical-lr.png",
+          "bytes": 68416,
+          "sha256": "b5e423a08e3c0232c522016fc538983ff730b5aa88f7cd6fe9f3e28222de1a1f"
+        },
+        {
+          "file": "japanese-layout-selection/japanese-layout-body-vertical-rl.png",
+          "bytes": 68312,
+          "sha256": "a7abe0cf8e90135fc5cac6d2cce3ae8cda0842cfe8036d881334058f396cdb74"
+        },
+        {
+          "file": "japanese-layout-selection/japanese-layout-horizontal-opf-rtl.png",
+          "bytes": 170290,
+          "sha256": "f2c22cb3a8d8550cb0a3ec1b43a63c772a336d457954aad6a819c3116e3482ef"
+        },
+        {
+          "file": "japanese-layout-selection/japanese-layout-html-vertical-lr.png",
+          "bytes": 68124,
+          "sha256": "51a283424f003d3709e593d36c5039f8aeefc4d2bab953f9f454cabbf1b90a98"
+        },
+        {
+          "file": "japanese-layout-selection/japanese-layout-html-vertical-rl.png",
+          "bytes": 68146,
+          "sha256": "640cb934f798261963d39eeb3bcf26aa15f5ec39e39353b85e8edc74d28b1c15"
+        },
+        {
+          "file": "japanese-layout-selection/japanese-layout-selection-result.json",
+          "bytes": 80569,
+          "sha256": "f6da61729f46722352294c5fd375c1a49fdac9d5d99e3e859e427f9d33b036cf"
+        },
+        {
+          "file": "japanese-layout-selection/japanese-layout-wrapper-vertical-lr.png",
+          "bytes": 68432,
+          "sha256": "18de17c5079b56859ec8dd782ef9b6be3486cbf2d9e6e52df26b95ffb2ee7fa0"
+        },
+        {
+          "file": "japanese-layout-selection/japanese-layout-wrapper-vertical-rl.png",
+          "bytes": 68435,
+          "sha256": "8509a60e845c47f7cd4ad220e2ac721d7a1d8d6a4e902e01417a2fac45d88286"
+        }
+      ],
+      "log": "artifacts/dev3-windows-japanese-layout-selection.log"
+    }
+  ],
+  "completedAt": "2026-11-30T08:55:39.875Z"
+}

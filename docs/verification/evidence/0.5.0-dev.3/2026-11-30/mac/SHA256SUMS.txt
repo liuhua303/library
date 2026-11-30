@@ -1,0 +1,1 @@
+b43cf6a36fcbc648511bd6326374899f8cfe790647d804c7a6e8e8f6657ff724  release/mac-arm64-local/Yuejian-0.5.0-dev.3-mac-arm64-local.dmg

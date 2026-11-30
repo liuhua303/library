@@ -1,6 +1,6 @@
 # 开发说明
 
-状态：当前开发与维护约定；`codex/japanese-support` 分支为 0.5.0-dev.3，正在集中制作含当前修复的 Windows／Mac 试用包，尚未合并 `main`。本版实际打包与检查见 [0.5.0-dev.3 验证报告](./verification/0.5.0-dev.3.md)，前轮源码验证保留在 [0.5.0-dev.2](./verification/0.5.0-dev.2.md)。更新日期：2026-11-30。
+状态：当前开发与维护约定；`codex/japanese-support` 分支为 0.5.0-dev.3，已集中制作含当前修复的 Windows／Mac 试用包并通过对应自动检查，尚未合并 `main`。本版实际打包与检查见 [0.5.0-dev.3 验证报告](./verification/0.5.0-dev.3.md)，前轮源码验证保留在 [0.5.0-dev.2](./verification/0.5.0-dev.2.md)。更新日期：2026-11-30。
 
 源码仓库为 [liuhua303/library](https://github.com/liuhua303/library)。用户已确认日语适配流程，并要求修复英日多段选文漏译；本轮继续在独立分支开发。旧书语言修复的自动检查与产物见 [0.5.0-dev.1 历史报告](./verification/0.5.0-dev.1.md)，首次日语包见 [0.5.0-dev.0 历史报告](./verification/0.5.0-dev.0.md)，不作为本轮修复通过证明。`main` 和标签 `v0.4.0-dev.1` 保留用户已检查的版本，产物见 [历史报告](./verification/0.4.0-dev.1.md)。Mac 试用包为 ad-hoc 签名、未公证；正式 Developer ID 签名和公证尚未配置，安装及原生交互的人工验收仍未完成，真实模型质量单独验收。
 
@@ -178,7 +178,7 @@ npm run dist
 | `npm run dist:mac` | 仅在 macOS 上构建固定 arm64 的正式包，要求 Developer ID 签名和公证凭据 |
 | `npm run dist:mac:local` | 仅在 macOS 上构建固定 arm64 的本机 ad-hoc 试用包，不公证 |
 
-`test:e2e` 的具体脚本以 [package.json](../package.json) 为准。阅读或主题改动除相关单元检查外，还应覆盖书架进度、目录/书签切换与持久化、每书字号与六主题、非空单词本的面板及内容可读性、API 入口分工，以及原有选区、收录和回跳。语言改动还应覆盖元数据与正文探测、未确定来源保留、LANGUAGE 标签与无附加提示、手动切换持久化、旧数据迁移、任务语言快照、英日词条隔离、日语分词与 ruby 偏移、日文输出校验，以及英文请求和输出的回归。本轮旧书修复还需检查启动 legacy 识别、同 hash 重导、手动/可靠来源保护、缺失文件隔离、failed 跨语言原 CFI 重建，以及 completed/processing、ID、收录日期和阅读设置保持。完整选文改动还需检查英日多段、无换行相邻段落、多句与尾部未完句、漏单元拒绝、手动重试、分段显示、持久化及原文回跳。本轮实际运行范围与结果只写入 [0.5.0-dev.2 验证报告](./verification/0.5.0-dev.2.md)，不因本文列出检查场景就视为已通过。Windows 结果不替代 Mac 验证。
+`test:e2e` 的具体脚本以 [package.json](../package.json) 为准。阅读或主题改动除相关单元检查外，还应覆盖书架进度、目录/书签切换与持久化、每书字号与六主题、非空单词本的面板及内容可读性、API 入口分工，以及原有选区、收录和回跳。语言改动还应覆盖元数据与正文探测、未确定来源保留、LANGUAGE 标签与无附加提示、手动切换持久化、旧数据迁移、任务语言快照、英日词条隔离、日语分词与 ruby 偏移、日文输出校验，以及英文请求和输出的回归。本轮旧书修复还需检查启动 legacy 识别、同 hash 重导、手动/可靠来源保护、缺失文件隔离、failed 跨语言原 CFI 重建，以及 completed/processing、ID、收录日期和阅读设置保持。完整选文改动还需检查英日多段、无换行相邻段落、多句与尾部未完句、漏单元拒绝、手动重试、分段显示、持久化及原文回跳。当前版本的实际运行范围与结果写入 [0.5.0-dev.3 验证报告](./verification/0.5.0-dev.3.md)，前轮源码记录保留在 [0.5.0-dev.2](./verification/0.5.0-dev.2.md)，不因本文列出检查场景就视为已通过。Windows 结果不替代 Mac 验证。
 
 xmldom 的覆盖按使用方区分：EPUB.js 使用 0.9 安全修补分支，Mac 构建链的 plist 使用兼容的 0.8 安全修补分支，准确版本以锁文件为准；不要将构建链强制覆盖到不兼容 API。更新依赖后需保留其他平台可选包的完整锁记录，并通过干净的 `npm ci` 检查，不能只验证已有 `node_modules`。Mac 构建入口在发生错误或缺少实际 DMG 时必须失败。
 
@@ -293,3 +293,5 @@ node scripts/check-package.mjs "release/mac-arm64-local/mac-arm64/阅间.app"
 可排除 `node_modules/`、`app/`、`release/`、`artifacts/` 和 `.git/`。依赖由 `npm ci` 安装，`app/` 由脚本构建；手动压缩整个文件夹时，`.gitignore` 不会自动排除这些目录。保存在应用用户数据目录的个人书架、单词本和密钥不属于源码包，对方首次运行会看到空书架。
 
 只使用软件的人接收安装包即可。安装包路径和当前本地交付入口见 [README](../README.md)，验证范围与校验值见对应版本报告。
+
+当前 `0.5.0-dev.3` 的 Mac [trial-8 云端运行](https://github.com/liuhua303/library/actions/runs/46387474839)已成功，包内版本、298 项单元与七项包检查均通过；DMG、哈希和下载保留期见[本版报告](./verification/0.5.0-dev.3.md)。源代码提交与最终包归属固定，不因后续文档更新而改写已构建包的代码版本。

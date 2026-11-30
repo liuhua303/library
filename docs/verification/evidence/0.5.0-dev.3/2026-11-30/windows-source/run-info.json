@@ -1,0 +1,399 @@
+{
+  "sourceStartedAt": "2026-11-30T08:38:41.768Z",
+  "sourceStartedMs": 1796027921769,
+  "timeZone": "Asia/Shanghai",
+  "version": "0.5.0-dev.3",
+  "sourceCompletedAt": "2026-11-30T08:47:37.609Z",
+  "passed": true,
+  "reportCount": 12,
+  "reports": [
+    {
+      "file": "smoke-result.json",
+      "passed": true,
+      "checks": 5
+    },
+    {
+      "file": "reader-interactions-result.json",
+      "passed": true,
+      "checks": 8
+    },
+    {
+      "file": "reader-color-result.json",
+      "passed": true,
+      "checks": 3
+    },
+    {
+      "file": "reader-selection-result.json",
+      "passed": true,
+      "checks": 4
+    },
+    {
+      "file": "visual-redesign-result.json",
+      "passed": true,
+      "checks": 9
+    },
+    {
+      "file": "reading-preferences-result.json",
+      "passed": true,
+      "checks": 6
+    },
+    {
+      "file": "immersive-reading-result.json",
+      "passed": true,
+      "checks": 10
+    },
+    {
+      "file": "japanese-result.json",
+      "passed": true,
+      "checks": 6
+    },
+    {
+      "file": "language-recovery-result.json",
+      "passed": true,
+      "checks": 2
+    },
+    {
+      "file": "translation-result.json",
+      "passed": true,
+      "checks": 5
+    },
+    {
+      "file": "japanese-selection-result.json",
+      "passed": true,
+      "checks": 6
+    },
+    {
+      "file": "japanese-layout-selection-result.json",
+      "passed": true,
+      "checks": 14,
+      "cases": 7
+    }
+  ],
+  "files": [
+    {
+      "file": "analysis-result.png",
+      "size": 141562,
+      "sha256": "b688fac649ba95a6d0047a78404f68c01759196202b9f84ae21bcc0c93c77443"
+    },
+    {
+      "file": "empty-library.png",
+      "size": 10438,
+      "sha256": "4291a2ab2e7a84f3f1de63f667444ae804322fefe231a201377a5f6824545aab"
+    },
+    {
+      "file": "focus-outline-fixed.png",
+      "size": 121440,
+      "sha256": "aed77f64b59130acb2b5ab75425564cdd207478f9395e9ce40d6162b9f3f4886"
+    },
+    {
+      "file": "immersive-controls.png",
+      "size": 121440,
+      "sha256": "aed77f64b59130acb2b5ab75425564cdd207478f9395e9ce40d6162b9f3f4886"
+    },
+    {
+      "file": "immersive-reading-result.json",
+      "size": 20518,
+      "sha256": "54adb31fb1d5803e03529f616dd3a1d4edf77470e45d6dca7337c23f7f853065"
+    },
+    {
+      "file": "immersive-reading.png",
+      "size": 120127,
+      "sha256": "c215f6ac382c7fd7efd6c68df90c85160ad9e8c76cd5529d8d30b5112e5646c8"
+    },
+    {
+      "file": "japanese-english-regression.png",
+      "size": 136969,
+      "sha256": "11b3828a75347613c02718ff5830078909f36cccd5124363b2090c20eb4a8810"
+    },
+    {
+      "file": "japanese-language.png",
+      "size": 150432,
+      "sha256": "58045dfa08cc9ba0240eb1be2ddc21fd93e6f42e7ef640cbf20834d6c92edc26"
+    },
+    {
+      "file": "japanese-layout-body-vertical-lr.png",
+      "size": 68416,
+      "sha256": "b5e423a08e3c0232c522016fc538983ff730b5aa88f7cd6fe9f3e28222de1a1f"
+    },
+    {
+      "file": "japanese-layout-body-vertical-rl.png",
+      "size": 68312,
+      "sha256": "a7abe0cf8e90135fc5cac6d2cce3ae8cda0842cfe8036d881334058f396cdb74"
+    },
+    {
+      "file": "japanese-layout-horizontal-opf-rtl.png",
+      "size": 170290,
+      "sha256": "f2c22cb3a8d8550cb0a3ec1b43a63c772a336d457954aad6a819c3116e3482ef"
+    },
+    {
+      "file": "japanese-layout-html-vertical-lr.png",
+      "size": 68124,
+      "sha256": "51a283424f003d3709e593d36c5039f8aeefc4d2bab953f9f454cabbf1b90a98"
+    },
+    {
+      "file": "japanese-layout-html-vertical-rl.png",
+      "size": 68146,
+      "sha256": "640cb934f798261963d39eeb3bcf26aa15f5ec39e39353b85e8edc74d28b1c15"
+    },
+    {
+      "file": "japanese-layout-selection-result.json",
+      "size": 80560,
+      "sha256": "558ce689fc6fc85404e0478f1d562a34973900ae68b3bcc044205b21fbe7458e"
+    },
+    {
+      "file": "japanese-layout-wrapper-vertical-lr.png",
+      "size": 68432,
+      "sha256": "18de17c5079b56859ec8dd782ef9b6be3486cbf2d9e6e52df26b95ffb2ee7fa0"
+    },
+    {
+      "file": "japanese-layout-wrapper-vertical-rl.png",
+      "size": 68435,
+      "sha256": "8509a60e845c47f7cd4ad220e2ac721d7a1d8d6a4e902e01417a2fac45d88286"
+    },
+    {
+      "file": "japanese-quiet.png",
+      "size": 157899,
+      "sha256": "38d52bac20768ac0a06734536144d0b76920920870bd35b0e030b7a617b88809"
+    },
+    {
+      "file": "japanese-restored.png",
+      "size": 205822,
+      "sha256": "9e32b457e5aa8c52f6b768d5e6795991c75aeac14cd88245bf1a2009b4628ec5"
+    },
+    {
+      "file": "japanese-result.json",
+      "size": 9086,
+      "sha256": "ff72745b04f1f8ca869d659713aeffed32eb64e79acac0d5992504f2f09ef461"
+    },
+    {
+      "file": "japanese-selection-adjust-end.png",
+      "size": 277088,
+      "sha256": "430351c3aad92ee4247e69893d33177c7f4a1a6826c3a2c965e11b7bd96e8c7c"
+    },
+    {
+      "file": "japanese-selection-cross-page.png",
+      "size": 329745,
+      "sha256": "2977588751aaa922c680f3074bcfa193f3f6fde7c03bba6becc9f6d834b6da2b"
+    },
+    {
+      "file": "japanese-selection-endpoint-after-blank.png",
+      "size": 253337,
+      "sha256": "fcc72622d7dd8c39015f6de2d20dda826281b0f53c94eea3ca77eab9a288afd6"
+    },
+    {
+      "file": "japanese-selection-endpoint-center.png",
+      "size": 252145,
+      "sha256": "73180fdd15925b8b537b1330f6ec739c0e0f26984742c06e5943965ccf2164a3"
+    },
+    {
+      "file": "japanese-selection-endpoint-right-half.png",
+      "size": 252285,
+      "sha256": "09b2a7d4d91d3941cc6db732fd920638bf4c424d3a3e898d5398babdbefd44db"
+    },
+    {
+      "file": "japanese-selection-endpoint-scan.png",
+      "size": 295375,
+      "sha256": "35b79c576bf2af6765a9cc1052123b86ea053db3300adf5527a8683427e3085c"
+    },
+    {
+      "file": "japanese-selection-font-changed.png",
+      "size": 277447,
+      "sha256": "74c8d359ac7c9120ea814cdb0141680ff4aacb55e19ecc2bb9f69cf907eb1554"
+    },
+    {
+      "file": "japanese-selection-initial.png",
+      "size": 277682,
+      "sha256": "f4e5189b6f6d7573663f44bd7322d7522958908c8f4aec76eb96a01f3459c6da"
+    },
+    {
+      "file": "japanese-selection-result.json",
+      "size": 793425,
+      "sha256": "cd2eb583cbecfa24d98c376669d02426ffb82e7666244b0bea0f8128637f8c87"
+    },
+    {
+      "file": "japanese-selection-start-handle.png",
+      "size": 279400,
+      "sha256": "2d6feee61c1a111c394ab0f4722979dc193a778e350ee7629cbd369fc41d2719"
+    },
+    {
+      "file": "japanese-selection-start-restored.png",
+      "size": 279988,
+      "sha256": "a46ad7f64bef35ada405b60b4df9d87deccfddbeb56430b2973d072e8929d3da"
+    },
+    {
+      "file": "japanese-sentence-source.png",
+      "size": 145339,
+      "sha256": "adfcf6068344ccc9830392022a6fd89fdd8edef786453c99eb04f65cb9bb047f"
+    },
+    {
+      "file": "japanese-word.png",
+      "size": 201534,
+      "sha256": "0a5e33ba3885548d2e9f4701b8b24bdde5b63baf7e5e791be90ff6507550ac76"
+    },
+    {
+      "file": "language-recovery-result.json",
+      "size": 6120,
+      "sha256": "a6dc101b1c5f6ae2bacd8263bb930563eab187b7c9b0d7d166a997ee287a246e"
+    },
+    {
+      "file": "language-recovery-source.png",
+      "size": 126622,
+      "sha256": "a505aa7f0f2ef0f2a13f8745a215cdf1c8def6eda5058ef736d33dca6a3fe16f"
+    },
+    {
+      "file": "preferences-navigation.png",
+      "size": 184537,
+      "sha256": "f99b4d44aa96a2ca4938e1940cf473bc9fe4bca17c2aaf5da9a7d06c6b5e143e"
+    },
+    {
+      "file": "preferences-notebook-bold.png",
+      "size": 137975,
+      "sha256": "c5950149424468200777384969a61ed3e70577c63d0cbefd373f6c64a1f7b8ee"
+    },
+    {
+      "file": "preferences-notebook-calm.png",
+      "size": 173388,
+      "sha256": "efc0cae56bb4a173bf02856b3aa6d6cea5f003de69f62791b56fb9b2effe037a"
+    },
+    {
+      "file": "preferences-notebook-focus.png",
+      "size": 163374,
+      "sha256": "e3833fac8622a107fe058db5ae7330a16beef3fb0da7130e3149c9e5feece258"
+    },
+    {
+      "file": "preferences-notebook-original.png",
+      "size": 144819,
+      "sha256": "c77e5f450ed8b0885cbf6ba7dcce17fc69b7625e1cbf93a31a6b4449a0299316"
+    },
+    {
+      "file": "preferences-notebook-paper.png",
+      "size": 168439,
+      "sha256": "cfbd4b3bd15d5b2d08f305114865598ba1a44785765b74b5d36237a3258b7427"
+    },
+    {
+      "file": "preferences-notebook-quiet.png",
+      "size": 167037,
+      "sha256": "1487dcbf50ecc58176867ea1a90fb864ff707f935aee594d85b01da65d62d3a9"
+    },
+    {
+      "file": "preferences-quiet.png",
+      "size": 125295,
+      "sha256": "be2290aa5770814d2f49f8cee0a24be677996b8b9b7d76befea54e5189dd2f7e"
+    },
+    {
+      "file": "preferences-settings-panel.png",
+      "size": 27395,
+      "sha256": "b8d5209603098f781a4702a00d2fda9cfc95ad042a84d1a954fb13fb7b511c81"
+    },
+    {
+      "file": "preferences-settings.png",
+      "size": 139662,
+      "sha256": "2b69bd95fe9cc57f306a62f895740069f2336182449450c56ad0f75511f508ed"
+    },
+    {
+      "file": "preferences-shelf.png",
+      "size": 24731,
+      "sha256": "475d9a065308e8cfe6e2e95db0ef1f922cec89de6881721b79c967d94045ad10"
+    },
+    {
+      "file": "reader-color-result.json",
+      "size": 3955,
+      "sha256": "a3e2e6797d8ec98763dfec340baf8c53b03dd650b1dc2c76cbfd208d550f709f"
+    },
+    {
+      "file": "reader-color.png",
+      "size": 124617,
+      "sha256": "90e4cdd19e0a645497bad13ab72ef14aeda122bb4085ccdda0546a679b4b1db2"
+    },
+    {
+      "file": "reader-interactions-result.json",
+      "size": 676,
+      "sha256": "16296e434ae5b5c618817f7566b28a1bddbc14fdb0f23599d7eefb9476756118"
+    },
+    {
+      "file": "reader-interactions.png",
+      "size": 107150,
+      "sha256": "0b649c42624c287996b29258c496436b619a90c3ae160c52bc22cc861991ae3f"
+    },
+    {
+      "file": "reader-selection-cross-page.png",
+      "size": 190916,
+      "sha256": "51e7fa9a00a2eda8e194c8b10cfa336ed958d39018a0fe2a0562395f7dcf5dcb"
+    },
+    {
+      "file": "reader-selection-result.json",
+      "size": 1557,
+      "sha256": "d09cbed4bc7cd7a039bcef8e99e31118f8d30fb269531db1d7fa2b3996b089e4"
+    },
+    {
+      "file": "reader-selection.png",
+      "size": 193456,
+      "sha256": "44c8536495813268242112a0c6be2e6e238ba597931912b88e6aeb30d1bf7391"
+    },
+    {
+      "file": "reader-with-notebook.png",
+      "size": 132429,
+      "sha256": "fb128af22f8fd03610a60f91eca79af82c59bd7189136e155123999bd53da6c2"
+    },
+    {
+      "file": "reading-preferences-result.json",
+      "size": 49859,
+      "sha256": "cb624ff913b59260b53f5bdbd69c2a49d295a339b7831aa77b298d227616734b"
+    },
+    {
+      "file": "redesign-analysis.png",
+      "size": 136803,
+      "sha256": "dbb0561ed5226a14595bb396fea8e03263298dd882f22b738e860614f2f39ebf"
+    },
+    {
+      "file": "redesign-empty-shelf.png",
+      "size": 10438,
+      "sha256": "4291a2ab2e7a84f3f1de63f667444ae804322fefe231a201377a5f6824545aab"
+    },
+    {
+      "file": "redesign-notebook.png",
+      "size": 130071,
+      "sha256": "6245ede22350133395ba21dacb4761e0ec43e3ad57989a6a5b8d7bf37f0c54b6"
+    },
+    {
+      "file": "redesign-reading.png",
+      "size": 121163,
+      "sha256": "f7a721d8688126a51b271dd802aea71c9e3a192586770ba949c70002c02341be"
+    },
+    {
+      "file": "redesign-shelf.png",
+      "size": 18981,
+      "sha256": "b5d7efccedf71c81344de09250336eefc2ee7bd94540875cc8261ed070689ad7"
+    },
+    {
+      "file": "redesign-small-window.png",
+      "size": 69708,
+      "sha256": "81658409360a82a336571474b63b151e872de0c0f1482201ef9d34e3bfac7126"
+    },
+    {
+      "file": "smoke-result.json",
+      "size": 1181,
+      "sha256": "64845d6e52d81d76c025bdf7d42ead2d9bb3a49f41a4eb894fed356eddf19a99"
+    },
+    {
+      "file": "translation-en.png",
+      "size": 61185,
+      "sha256": "c7b5e9a7065d3e0ce95bdcdbb956989c1b92fbfee9f28b54bc95ee1f89587675"
+    },
+    {
+      "file": "translation-ja.png",
+      "size": 70166,
+      "sha256": "e500a19132e1ccc90ca0af02e96865ce4471e2d608dd7528c32f6485366e1c80"
+    },
+    {
+      "file": "translation-result.json",
+      "size": 9912,
+      "sha256": "d3e86183e8c95b75729893443edcd6748b9927a8fd9c10289f651e2ef47e79cf"
+    },
+    {
+      "file": "visual-redesign-result.json",
+      "size": 4755,
+      "sha256": "4949ea12ec7a29747320bdb0281415e9192ef803d71e4ab37e76498c2fc584fd"
+    }
+  ]
+}
