@@ -49,3 +49,21 @@ is not copied to application resources. It does not establish real application
 compatibility. Real browser/Word/PDF providers, clipboard restoration, held keys,
 focus changes, macOS permissions/signing and delivered packages require separate
 target-platform integration checks.
+
+`node scripts/native-selection-live-smoke.mjs` additionally checks real Windows
+UIA through the production module in a separate Electron process. It creates
+only self-authored Win32 EDIT text and a static Edge page in an independent
+temporary browser profile. English/Japanese paragraphs, non-BMP text and a
+collapsed caret are compared with the actual controlled selection. Both
+`APP_TEST_MODE=1` and `SELECTION_ACCESSIBILITY_ONLY=1` disable native Copy fallback
+for these test hosts, so a missing provider or denied foreground activation
+fails safely without accessing the system clipboard. Non-Windows runs explicitly
+skip and do not count as passed. The results do not establish Word, PDF, macOS,
+arbitrary web-page, or clipboard-fallback compatibility.
+
+`--browser-only` selects just the private Edge case. If normal OS foreground
+activation is denied, `--interactive-browser` waits for the controller to
+activate and select text in that one returned test window, then signal the file
+printed by the script. It never forces foreground access through another app.
+Chromium UIA returns one newline between paragraphs where DOM Selection returns
+two; the test records both raw strings and compares each paragraph verbatim.

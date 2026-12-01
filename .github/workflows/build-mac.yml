@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ inputs.checks_only && 'macos-15' || 'macos-26' }}
     timeout-minutes: 45
     defaults:
       run:
