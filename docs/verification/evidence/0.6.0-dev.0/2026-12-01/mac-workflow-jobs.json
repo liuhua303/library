@@ -1,0 +1,129 @@
+[
+  {
+    "id": 142578403937,
+    "status": "completed",
+    "conclusion": "success",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Check out source",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Set up Node.js 24",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Require an Apple Silicon Mac",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install dependencies",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install Chromium for layout tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run unit tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Build trial DMG",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Build signed and notarized DMG",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Check source and native translation without packaging",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Select output directory",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Check packaged application",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Check reading themes in packaged application",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Check Japanese and English in packaged application",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Check legacy language recovery in packaged application",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Check complete selection translations in packaged application",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Check Japanese selection endpoints in packaged application",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Check authored Japanese layouts and continuous selection",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Record checksums and build identity",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Upload DMG",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Preserve check results",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Set up Node.js 24",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Check out source",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  }
+]

@@ -66,6 +66,7 @@ npm run dev
 | [界面规范](./docs/ui-design.md) | 当前视觉与交互规则，以及尚未逐项确认的建议 |
 | [开发说明](./docs/development.md) | 文档维护规则、代码结构、开发、测试与打包 |
 | [更新记录](./CHANGELOG.md) | 各版本的用户可感知变化 |
+| [0.6.0-dev.0 验证报告](./docs/verification/0.6.0-dev.0.md) | 外部划词翻译分支的源码检查、真实 UIA 与未验证范围 |
 | [0.5.0-dev.3 验证报告](./docs/verification/0.5.0-dev.3.md) | 当前集中打包、最终检查与交付 |
 | [0.5.0-dev.2 验证报告](./docs/verification/0.5.0-dev.2.md) | 完整选文翻译与日文选区修复的分轮检查及交付状态 |
 | [0.5.0-dev.1 验证报告](./docs/verification/0.5.0-dev.1.md) | 旧书语言与失败重试修复的历史检查及产物 |

@@ -1,0 +1,15 @@
+
+Warning: Ignoring not yet implemented key "GCC_ENABLE_OBJC_EXCEPTIONS".
+Warning: Ignoring not yet implemented key "GCC_ENABLE_OBJC_EXCEPTIONS".
+  CXX(target) Release/obj.target/selection/addon.o
+  CXX(target) Release/obj.target/selection/mac.o
+  SOLINK_MODULE(target) Release/selection.node
+  CXX(target) Release/obj.target/selection_fixture/addon.o
+  CXX(target) Release/obj.target/selection_fixture/fixture-platform.o
+  SOLINK_MODULE(target) Release/selection_fixture.node
+  CXX(target) Release/obj.target/selection_policy_test/policy-test.o
+  LINK(target) Release/selection_policy_test
+Native selection bridge built for Electron 45.5.0 darwin/arm64: /Users/runner/work/library/library/app/native/selection.node
+selection policy: 29 checks passed (memory fixtures; no system clipboard access)
+Downloading Electron binary...
+Electron native load + async cancellation/UTF16 fixture: passed; no system capture

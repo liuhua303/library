@@ -121,7 +121,7 @@ EPUB.js 0.3.93 会将 OPF 翻页方向写入正文方向，且默认只读取 ht
 
 开发构建需要 Python、MSVC 2022 加 Windows SDK，或 Apple Silicon Mac 的 Xcode 命令行工具和 SDK 15.4+；运行目标仍为 macOS 13+。`npm run build` 和 `npm run dev` 均编译匹配当前 Electron 的扩展，输出 `app/native/selection.node`，打包显式 `asarUnpack`，Mac 随应用签名。`node scripts/build-native.mjs --test` 检查纯策略、真实扩展加载和同一 N-API 调度器的内存样本，不等同于真实外部应用取词。
 
-`node scripts/external-translation-smoke.mjs` 是源码隔离回归：`APP_TEST_MODE=1`、`SELECTION_TEST_FIXTURE=1` 下使用单独编译的取词样本，模拟模型、密钥保护和复制译文，覆盖浮窗、后台和重启；不会操作用户剪贴板。生产加载不接受该样本。Windows 真实 UIA 检查仅在双测试开关下禁止复制兜底，以保证失败时不碰系统剪贴板。Mac 工作流的 `checks_only` 模式只构建源码和运行检查，跳过 DMG；默认集中打包入口不变。
+`node scripts/external-translation-smoke.mjs` 是源码隔离回归：`APP_TEST_MODE=1`、`SELECTION_TEST_FIXTURE=1` 下使用单独编译的取词样本，模拟模型、密钥保护和复制译文，覆盖浮窗、后台和重启；不会操作用户剪贴板。生产加载不接受该样本。Windows 真实 UIA 检查仅在双测试开关下禁止复制兜底，以保证失败时不碰系统剪贴板。Mac 工作流的 `checks_only` 模式只构建源码和运行检查，跳过 DMG；`checks_runner` 可选标准 Apple Silicon macos-15／macos-26，默认 macos-15。集中打包仍固定 macos-26，默认入口不变。
 
 ### 本机数据与隔离运行
 
@@ -190,7 +190,7 @@ npm run dist
 | `npm run dist:mac` | 仅在 macOS 上构建固定 arm64 的正式包，要求 Developer ID 签名和公证凭据 |
 | `npm run dist:mac:local` | 仅在 macOS 上构建固定 arm64 的本机 ad-hoc 试用包，不公证 |
 
-`test:e2e` 的具体脚本以 [package.json](../package.json) 为准。阅读或主题改动除相关单元检查外，还应覆盖书架进度、目录/书签切换与持久化、每书字号与六主题、非空单词本的面板及内容可读性、API 入口分工，以及原有选区、收录和回跳。语言改动还应覆盖元数据与正文探测、未确定来源保留、LANGUAGE 标签与无附加提示、手动切换持久化、旧数据迁移、任务语言快照、英日词条隔离、日语分词与 ruby 偏移、日文输出校验，以及英文请求和输出的回归。本轮旧书修复还需检查启动 legacy 识别、同 hash 重导、手动/可靠来源保护、缺失文件隔离、failed 跨语言原 CFI 重建，以及 completed/processing、ID、收录日期和阅读设置保持。完整选文改动还需检查英日多段、无换行相邻段落、多句与尾部未完句、漏单元拒绝、手动重试、分段显示、持久化及原文回跳。当前版本的实际运行范围与结果写入 [0.5.0-dev.3 验证报告](./verification/0.5.0-dev.3.md)，前轮源码记录保留在 [0.5.0-dev.2](./verification/0.5.0-dev.2.md)，不因本文列出检查场景就视为已通过。Windows 结果不替代 Mac 验证。
+`test:e2e` 的具体脚本以 [package.json](../package.json) 为准。阅读或主题改动除相关单元检查外，还应覆盖书架进度、目录/书签切换与持久化、每书字号与六主题、非空单词本的面板及内容可读性、API 入口分工，以及原有选区、收录和回跳。语言改动还应覆盖元数据与正文探测、未确定来源保留、LANGUAGE 标签与无附加提示、手动切换持久化、旧数据迁移、任务语言快照、英日词条隔离、日语分词与 ruby 偏移、日文输出校验，以及英文请求和输出的回归。本轮旧书修复还需检查启动 legacy 识别、同 hash 重导、手动/可靠来源保护、缺失文件隔离、failed 跨语言原 CFI 重建，以及 completed/processing、ID、收录日期和阅读设置保持。完整选文改动还需检查英日多段、无换行相邻段落、多句与尾部未完句、漏单元拒绝、手动重试、分段显示、持久化及原文回跳。当前版本的实际运行范围与结果写入 [0.6.0-dev.0 验证报告](./verification/0.6.0-dev.0.md)，0.5.0-dev.3 集中打包结果保留在对应历史报告，前轮源码记录保留在 [0.5.0-dev.2](./verification/0.5.0-dev.2.md)，不因本文列出检查场景就视为已通过。Windows 结果不替代 Mac 验证。
 
 xmldom 的覆盖按使用方区分：EPUB.js 使用 0.9 安全修补分支，Mac 构建链的 plist 使用兼容的 0.8 安全修补分支，准确版本以锁文件为准；不要将构建链强制覆盖到不兼容 API。更新依赖后需保留其他平台可选包的完整锁记录，并通过干净的 `npm ci` 检查，不能只验证已有 `node_modules`。Mac 构建入口在发生错误或缺少实际 DMG 时必须失败。
 
