@@ -1,6 +1,6 @@
 # 界面与交互规范
 
-适用版本：`codex/japanese-support` 分支 0.5.0-dev.3 当前界面规范，尚未合并进 `main`；本轮实际检查与交付见 [0.5.0-dev.3 验证报告](./verification/0.5.0-dev.3.md)。`main` 保留 0.4.0-dev.1。更新日期：2026-11-30。
+适用版本：`codex/japanese-support` 分支 0.5.0-dev.3 当前界面规范，已于 2026-12-01 按用户要求合并至 `main`；本轮实际检查与交付见 [0.5.0-dev.3 验证报告](./verification/0.5.0-dev.3.md)。`v0.4.0-dev.1` 保留历史版本。更新日期：2026-12-01。
 
 本文维护当前界面的视觉、布局及交互细节。产品功能与范围见[需求](./requirements.md)，开发与代码结构见[开发说明](./development.md)。历史改版背景和执行提示词保留在[视觉改版原稿](./archive/visual-redesign.md)。
 

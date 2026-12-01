@@ -4,7 +4,7 @@
 
 当前先完善功能与修复问题，每次改动继续测试，安装包在集中交付阶段统一制作；本次按用户要求已完成 `0.5.0-dev.3` 两平台打包，具体约定见[开发迭代与集中交付](./docs/development.md#开发迭代与集中交付)。下方已生成的试用包与验证记录保留其原版本归属。
 
-当前开发与打包版本为 `0.5.0-dev.3`，在 `codex/japanese-support` 分支已生成并检查 Windows x64 与 Mac arm64 试用包，包含完整选文翻译、日文横竖排分页及统一字符选区修复。用户已反馈日文书籍可以正常选中；此反馈不代表其他功能逐项验收。当前打包进度及最终产物见 [0.5.0-dev.3 验证报告](./docs/verification/0.5.0-dev.3.md)，源码修复的分轮记录见 [0.5.0-dev.2](./docs/verification/0.5.0-dev.2.md)。不合并 `main`；`v0.4.0-dev.1` 保留历史已检查版本。
+当前开发与打包版本为 `0.5.0-dev.3`，已生成并检查 Windows x64 与 Mac arm64 试用包，包含完整选文翻译、日文横竖排分页及统一字符选区修复。2026-12-01 按用户要求将 `codex/japanese-support` 合并至 `main`。用户已反馈日文书籍可以正常选中；此反馈不代表其他功能逐项验收。产物见 [0.5.0-dev.3 验证报告](./docs/verification/0.5.0-dev.3.md)，源码修复的分轮记录见 [0.5.0-dev.2](./docs/verification/0.5.0-dev.2.md)。`v0.4.0-dev.1` 保留历史已检查版本。
 
 前次完整选文翻译修复生成的 Windows 包位于 `release/0.5.0-dev.2/Yuejian-Setup-0.5.0-dev.2.exe`，当次源码与最终包检查见版本报告。该包不包含后续日文选区定位修复；真实模型翻译质量和安装流程仍需试用。
 
@@ -25,7 +25,7 @@
 
 Mac 要求 macOS 13 或更新版本，不提供 Intel 或 universal 包。本版采用 ad-hoc 临时签名、未公证；已在云端 Apple Silicon 机器上完成构建与包内应用检查。正式 Developer ID 与公证、Windows 安装向导、Mac DMG 安装及真实 Keychain 等人工验收仍未完成。
 
-源码和验证记录已同步至 [GitHub 开发分支](https://github.com/liuhua303/library/tree/codex/japanese-support)，未合并 `main`，未创建 GitHub Release。`main` 与标签 `v0.4.0-dev.1` 保留历史版本，其用户反馈和产物归属见[历史报告](./docs/verification/0.4.0-dev.1.md)。
+源码和验证记录已合并至 [GitHub main](https://github.com/liuhua303/library/tree/main)，未创建 GitHub Release。标签 `v0.4.0-dev.1` 保留历史版本，其用户反馈和产物归属见[历史报告](./docs/verification/0.4.0-dev.1.md)。
 
 导入自己的 EPUB，或先使用 [自编测试读物](./samples/reading-demo.epub)。在书架的“设置”中填写自己的 DeepSeek API 密钥；未配置密钥或离线时仍可阅读和收录，解析任务等待配置与联网后继续。个人书架、书签、阅读设置、单词本和密钥保存在本机应用用户数据目录，卸载默认保留数据。
 

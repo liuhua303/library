@@ -1,8 +1,8 @@
 # 开发说明
 
-状态：当前开发与维护约定；`codex/japanese-support` 分支为 0.5.0-dev.3，已集中制作含当前修复的 Windows／Mac 试用包并通过对应自动检查，尚未合并 `main`。本版实际打包与检查见 [0.5.0-dev.3 验证报告](./verification/0.5.0-dev.3.md)，前轮源码验证保留在 [0.5.0-dev.2](./verification/0.5.0-dev.2.md)。更新日期：2026-11-30。
+状态：当前开发与维护约定；`codex/japanese-support` 分支为 0.5.0-dev.3，已集中制作含当前修复的 Windows／Mac 试用包并通过对应自动检查，已于 2026-12-01 按用户要求合并至 `main`。本版实际打包与检查见 [0.5.0-dev.3 验证报告](./verification/0.5.0-dev.3.md)，前轮源码验证保留在 [0.5.0-dev.2](./verification/0.5.0-dev.2.md)。更新日期：2026-12-01。
 
-源码仓库为 [liuhua303/library](https://github.com/liuhua303/library)。用户已确认日语适配流程，并要求修复英日多段选文漏译；本轮继续在独立分支开发。旧书语言修复的自动检查与产物见 [0.5.0-dev.1 历史报告](./verification/0.5.0-dev.1.md)，首次日语包见 [0.5.0-dev.0 历史报告](./verification/0.5.0-dev.0.md)，不作为本轮修复通过证明。`main` 和标签 `v0.4.0-dev.1` 保留用户已检查的版本，产物见 [历史报告](./verification/0.4.0-dev.1.md)。Mac 试用包为 ad-hoc 签名、未公证；正式 Developer ID 签名和公证尚未配置，安装及原生交互的人工验收仍未完成，真实模型质量单独验收。
+源码仓库为 [liuhua303/library](https://github.com/liuhua303/library)。用户已确认日语适配流程，并要求修复英日多段选文漏译；日语修复分支已按用户要求合并至 `main`。旧书语言修复的自动检查与产物见 [0.5.0-dev.1 历史报告](./verification/0.5.0-dev.1.md)，首次日语包见 [0.5.0-dev.0 历史报告](./verification/0.5.0-dev.0.md)，不作为本轮修复通过证明。标签 `v0.4.0-dev.1` 保留历史已检查版本，产物见 [历史报告](./verification/0.4.0-dev.1.md)。Mac 试用包为 ad-hoc 签名、未公证；正式 Developer ID 签名和公证尚未配置，安装及原生交互的人工验收仍未完成，真实模型质量单独验收。
 
 ## 文档维护规则
 
@@ -197,7 +197,7 @@ node scripts/check-package.mjs "release/win-unpacked/阅间.exe"
 
 ## Mac 准备与打包
 
-当前 Mac 构建目标固定 Apple Silicon arm64，不扩展 Intel 或 universal。以下命令需在 macOS 上执行，可使用本地 Mac 或下述 GitHub macOS runner，不能直接在 Windows 主机执行。版本号以 [package.json](../package.json) 为准，当前分支源码为 `0.5.0-dev.3`，本轮 Mac 构建与交付状态见 [0.5.0-dev.3 报告](./verification/0.5.0-dev.3.md)；`0.5.0-dev.1` 与 `0.5.0-dev.0` DMG 保留为历史产物，`main` 的 `0.4.0-dev.1` 包仍作为用户已检查版本保留。各版实际结果分别写入对应验证报告。
+当前 Mac 构建目标固定 Apple Silicon arm64，不扩展 Intel 或 universal。以下命令需在 macOS 上执行，可使用本地 Mac 或下述 GitHub macOS runner，不能直接在 Windows 主机执行。版本号以 [package.json](../package.json) 为准，当前分支源码为 `0.5.0-dev.3`，本轮 Mac 构建与交付状态见 [0.5.0-dev.3 报告](./verification/0.5.0-dev.3.md)；`0.5.0-dev.1` 与 `0.5.0-dev.0` DMG 保留为历史产物，`v0.4.0-dev.1` 标签对应的旧包仍作为历史已检查版本保留。各版实际结果分别写入对应验证报告。
 
 ### 本机试用包
 
@@ -249,7 +249,7 @@ node scripts/check-package.mjs "release/mac-arm64-local/mac-arm64/阅间.app"
 
 没有本地 Mac 时，可将完整源码托管到 GitHub，手动使用 [.github/workflows/build-mac.yml](../.github/workflows/build-mac.yml)。该配置仅支持 `workflow_dispatch`，不会因推送自动构建，也不会创建 Release 或自动发布。源码和工作流已进入 [liuhua303/library](https://github.com/liuhua303/library)，入口为 [Build Mac arm64](https://github.com/liuhua303/library/actions/workflows/build-mac.yml)。[0.5.0-dev.0 日语分支运行已成功](https://github.com/liuhua303/library/actions/runs/46121112223)，实际结果集中在[版本报告](./verification/0.5.0-dev.0.md)；上一版运行及包的结果保留在 [0.4.0-dev.1 历史报告](./verification/0.4.0-dev.1.md)。
 
-1. 确保默认分支 `main` 已有工作流配置，目标构建分支含完整源码、`.github/`、`build/`、`scripts/`、`src/`、锁文件及其他必要文件；在运行菜单选择实际需要构建的分支。日语开发使用 `codex/japanese-support`，完成验证并决定合并前保留 `main` 的已检查版本，不为试构建提前合并。若在其他仓库使用，先创建仓库并确认其默认分支。工作流配置必须先存在于默认分支，Actions 页面才可手动触发；操作人需有仓库写权限。[GitHub 手动运行说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+1. 确保默认分支 `main` 已有工作流配置，目标构建分支含完整源码、`.github/`、`build/`、`scripts/`、`src/`、锁文件及其他必要文件；在运行菜单选择实际需要构建的分支。日语修复已于 2026-12-01 合并至 `main`；后续功能从最新 `main` 新建 `codex/` 分支，不为试构建提前合并。若在其他仓库使用，先创建仓库并确认其默认分支。工作流配置必须先存在于默认分支，Actions 页面才可手动触发；操作人需有仓库写权限。[GitHub 手动运行说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
 2. 需要正式包时，先按下表配置仓库 Secrets；首次尝试可直接使用不需要 Apple 分发凭据的 `trial`。
 3. 打开仓库 **Actions → Build Mac arm64 → Run workflow**，选择包含完整配置的分支和 `mode`，再点击 **Run workflow**。
 4. 等待构建及检查成功。在本次运行页面的 **Artifacts** 下载 `Yuejian-mac-arm64-<mode>-<运行号>`，解压后取得 `.dmg`、`SHA256SUMS.txt` 和 `build-info.json`。`Mac-check-results-...` 是检查证据，不是安装包。下载 Actions artifact 需要登录 GitHub 并拥有仓库读取权限，公开仓库也不能将此入口当作免登录的安装下载页。[GitHub artifact 下载说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
@@ -276,7 +276,7 @@ node scripts/check-package.mjs "release/mac-arm64-local/mac-arm64/阅间.app"
 
 上一轮 [0.5.0-dev.1 Mac 运行](https://github.com/liuhua303/library/actions/runs/46123016387)已成功，[修复试用包 artifact](https://github.com/liuhua303/library/actions/runs/46123016387/artifacts/15255055158)解压后为 `Yuejian-0.5.0-dev.1-mac-arm64-local.dmg`，保留至北京时间 2026-12-12 15:53；该历史包不包含 0.5.0-dev.2 完整选文翻译修复。
 
-上一版日语分支产物为 [Yuejian-mac-arm64-trial-6](https://github.com/liuhua303/library/actions/runs/46121112223/artifacts/15253397529)，包含 `Yuejian-0.5.0-dev.0-mac-arm64-local.dmg`，保留至北京时间 2026-12-12 15:27。登录并具备仓库读取权限后可按上述步骤下载并解压；该历史包不含 0.5.0-dev.1 旧书修复。`main` 尚未合并日语适配，稳定版包仍可从历史报告查找。
+上一版日语分支产物为 [Yuejian-mac-arm64-trial-6](https://github.com/liuhua303/library/actions/runs/46121112223/artifacts/15253397529)，包含 `Yuejian-0.5.0-dev.0-mac-arm64-local.dmg`，保留至北京时间 2026-12-12 15:27。登录并具备仓库读取权限后可按上述步骤下载并解压；该历史包不含 0.5.0-dev.1 旧书修复。日语适配已合并至 `main`；旧稳定版包仍可从历史报告查找。
 
 云端成功仅证明该次 runner 环境中实际完成的检查，不替代 DMG 安装、真实 Keychain、原生菜单和阅读体验人工验收。运行环境、提交、实际结果与未验证项见 [版本报告](./verification/0.5.0-dev.0.md)；正式 Developer ID 签名和公证尚未配置。
 
