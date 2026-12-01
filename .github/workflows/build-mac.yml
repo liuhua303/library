@@ -9,6 +9,14 @@ on:
         required: false
         type: boolean
         default: false
+      checks_runner:
+        description: "源码检查使用的 Apple Silicon runner"
+        required: false
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-26
       mode:
         description: "trial: ad-hoc 试用包；release: 正式签名并公证"
         required: true
@@ -22,12 +30,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: mac-arm64-${{ github.ref }}
+  group: mac-arm64-${{ github.ref }}-${{ inputs.checks_only && inputs.checks_runner || 'package' }}
   cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: ${{ inputs.checks_only && 'macos-15' || 'macos-26' }}
+    runs-on: ${{ inputs.checks_only && (inputs.checks_runner || 'macos-15') || 'macos-26' }}
     timeout-minutes: 45
     defaults:
       run:
