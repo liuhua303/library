@@ -4,6 +4,11 @@ run-name: Mac arm64 · ${{ inputs.mode }} · ${{ github.ref_name }}
 on:
   workflow_dispatch:
     inputs:
+      checks_only:
+        description: "仅构建源码与运行检查，不生成安装包"
+        required: false
+        type: boolean
+        default: false
       mode:
         description: "trial: ad-hoc 试用包；release: 正式签名并公证"
         required: true
@@ -68,13 +73,13 @@ jobs:
           NODE
 
       - name: Build trial DMG
-        if: inputs.mode == 'trial'
+        if: inputs.mode == 'trial' && !inputs.checks_only
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: npm run dist:mac:local
 
       - name: Build signed and notarized DMG
-        if: inputs.mode == 'release'
+        if: inputs.mode == 'release' && !inputs.checks_only
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
@@ -89,7 +94,17 @@ jobs:
           NODE
           npm run dist:mac
 
+      - name: Check source and native translation without packaging
+        if: inputs.checks_only
+        run: |
+          npm run build
+          node scripts/build-native.mjs --test | tee artifacts/native-checks.log
+          node scripts/external-translation-smoke.mjs
+          node scripts/translation-smoke.mjs
+          node scripts/reading-preferences-smoke.mjs
+
       - name: Select output directory
+        if: ${{ !inputs.checks_only }}
         id: output
         env:
           BUILD_MODE: ${{ inputs.mode }}
@@ -101,41 +116,49 @@ jobs:
           esac
 
       - name: Check packaged application
+        if: ${{ !inputs.checks_only }}
         env:
           MAC_OUTPUT: ${{ steps.output.outputs.directory }}
         run: node scripts/check-package.mjs "$MAC_OUTPUT/mac-arm64/阅间.app"
 
       - name: Check reading themes in packaged application
+        if: ${{ !inputs.checks_only }}
         env:
           MAC_OUTPUT: ${{ steps.output.outputs.directory }}
         run: node scripts/reading-preferences-smoke.mjs "$MAC_OUTPUT/mac-arm64/阅间.app/Contents/MacOS/阅间"
 
       - name: Check Japanese and English in packaged application
+        if: ${{ !inputs.checks_only }}
         env:
           MAC_OUTPUT: ${{ steps.output.outputs.directory }}
         run: node scripts/japanese-smoke.mjs "$MAC_OUTPUT/mac-arm64/阅间.app/Contents/MacOS/阅间"
 
       - name: Check legacy language recovery in packaged application
+        if: ${{ !inputs.checks_only }}
         env:
           MAC_OUTPUT: ${{ steps.output.outputs.directory }}
         run: node scripts/language-recovery-smoke.mjs "$MAC_OUTPUT/mac-arm64/阅间.app/Contents/MacOS/阅间"
 
       - name: Check complete selection translations in packaged application
+        if: ${{ !inputs.checks_only }}
         env:
           MAC_OUTPUT: ${{ steps.output.outputs.directory }}
         run: node scripts/translation-smoke.mjs "$MAC_OUTPUT/mac-arm64/阅间.app/Contents/MacOS/阅间"
 
       - name: Check Japanese selection endpoints in packaged application
+        if: ${{ !inputs.checks_only }}
         env:
           MAC_OUTPUT: ${{ steps.output.outputs.directory }}
         run: node scripts/japanese-selection-smoke.mjs "$MAC_OUTPUT/mac-arm64/阅间.app/Contents/MacOS/阅间"
 
       - name: Check authored Japanese layouts and continuous selection
+        if: ${{ !inputs.checks_only }}
         env:
           MAC_OUTPUT: ${{ steps.output.outputs.directory }}
         run: node scripts/japanese-layout-selection-smoke.mjs "$MAC_OUTPUT/mac-arm64/阅间.app/Contents/MacOS/阅间"
 
       - name: Record checksums and build identity
+        if: ${{ !inputs.checks_only }}
         env:
           MAC_OUTPUT: ${{ steps.output.outputs.directory }}
           BUILD_MODE: ${{ inputs.mode }}
@@ -162,6 +185,7 @@ jobs:
           fi
 
       - name: Upload DMG
+        if: ${{ !inputs.checks_only }}
         uses: actions/upload-artifact@v7
         with:
           name: Yuejian-mac-arm64-${{ inputs.mode }}-${{ github.run_number }}
@@ -180,6 +204,9 @@ jobs:
           name: Mac-check-results-${{ inputs.mode }}-${{ github.run_number }}
           path: |
             artifacts/unit-results.json
+            artifacts/native-checks.log
+            artifacts/external-translation-result.json
+            artifacts/external-translation-*.png
             artifacts/package-result.json
             artifacts/packaged-startup.png
             artifacts/reading-preferences-result.json

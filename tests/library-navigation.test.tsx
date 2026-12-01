@@ -94,7 +94,7 @@ beforeEach(async () => {
     onDataChanged: vi.fn(listener => { notify = listener; return () => {}; }),
     setOnline: vi.fn(), copyText: vi.fn(async () => {}),
     collect: vi.fn(), removeOccurrence: vi.fn(async () => {}), retryOccurrence: vi.fn(async () => {}),
-    updateAnchor: vi.fn(async () => {}), saveSettings: vi.fn(),
+    updateAnchor: vi.fn(async () => {}), saveSettings: vi.fn(), saveExternalTranslation: vi.fn(), requestSelectionPermission: vi.fn(),
   };
   window.readerApi = api;
   host = document.createElement('div');

@@ -33,6 +33,9 @@ interface LifecycleOptions<Window extends DesktopWindow> {
   promptCloseFailure(window: Window, error: Error): Promise<CloseDecision>;
   quit(): void;
   dispose(): void;
+  keepRunning?(): boolean;
+  onQuitRequested?(): void;
+  onQuitCancelled?(): void;
 }
 
 /**
@@ -64,6 +67,7 @@ export class DesktopLifecycle<Window extends DesktopWindow> {
 
   /** Cancel native termination until the window has acknowledged its last save. */
   beforeQuit(event: PreventableEvent): void {
+    if (!this.quitRequested) this.options.onQuitRequested?.();
     this.quitRequested = true;
     const window = this.options.getWindow();
     if (!window || window.isDestroyed() || this.stateFor(window).allowed) return;
@@ -79,8 +83,10 @@ export class DesktopLifecycle<Window extends DesktopWindow> {
   }
 
   allWindowsClosed(): void {
-    if (this.options.platform !== 'darwin' && !this.quitRequested) this.options.quit();
+    if (this.options.platform !== 'darwin' && !this.quitRequested && !this.options.keepRunning?.()) this.options.quit();
   }
+
+  isQuitting(): boolean { return this.quitRequested || this.disposed; }
 
   async activate(): Promise<void> {
     if (this.quitRequested || this.disposed) return;
@@ -150,7 +156,7 @@ export class DesktopLifecycle<Window extends DesktopWindow> {
       state.preparing = false;
       if (decision === 'retry') window.close();
       else if (decision === 'discard') { state.allowed = true; window.close(); }
-      else this.quitRequested = false;
+      else { this.quitRequested = false; this.options.onQuitCancelled?.(); }
     }
   }
 }

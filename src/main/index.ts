@@ -11,6 +11,7 @@ import { upgradeLegacyBookLanguages } from './book-language-upgrade';
 import { KeyVault } from './vault';
 import { validAnchor, validBookmark, validBookPatch, validCollect, validId, validSettings } from './validation';
 import { applicationMenuTemplate, DesktopLifecycle } from './platform';
+import { ExternalTranslation } from './external-translation';
 
 if ((!app.isPackaged || process.env.APP_TEST_MODE === '1') && process.env.READER_USER_DATA) {
   app.setPath('userData', path.resolve(process.env.READER_USER_DATA));
@@ -21,6 +22,7 @@ let mainWindow: BrowserWindow | null = null;
 let store: ReaderStore;
 let vault: KeyVault;
 let queue: AnalysisQueue;
+let externalTranslation: ExternalTranslation | undefined;
 let pendingClose: { id: string; window: BrowserWindow; resolve: () => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> } | undefined;
 const lifecycle = new DesktopLifecycle<BrowserWindow>({
   platform: process.platform,
@@ -36,7 +38,9 @@ const lifecycle = new DesktopLifecycle<BrowserWindow>({
     return choice.response === 0 ? 'retry' : choice.response === 2 ? 'discard' : 'cancel';
   },
   quit: () => app.quit(),
-  dispose: () => { queue?.stop(); store?.close(); },
+  dispose: () => { externalTranslation?.dispose(); queue?.stop(); store?.close(); },
+  keepRunning: () => externalTranslation?.shouldStayRunning() ?? false,
+  onQuitRequested: () => externalTranslation?.prepareQuit(),
 });
 const coverCache = new Map<string, string | null>();
 const pendingCovers = new Map<string, Promise<string | null>>();
@@ -93,7 +97,7 @@ function assertTrusted(event: IpcMainInvokeEvent | Electron.IpcMainEvent): void 
 }
 
 async function settings(): Promise<AppSettings> {
-  return { hasApiKey: Boolean(await vault.get()), model: store.getSetting('model') || 'deepseek-flash' };
+  return { hasApiKey: Boolean(await vault.get()), model: store.getSetting('model') || 'deepseek-flash', externalTranslation: externalTranslation?.getSettings() };
 }
 
 function registerIpc(): void {
@@ -103,7 +107,7 @@ function registerIpc(): void {
   handle('reader:list-books', () => store.listBooks());
   handle('reader:copy-text', text => {
     if (typeof text !== 'string' || text.length > 50000) throw new Error('请选择合理长度的词句进行复制。');
-    clipboard.writeText(text);
+    return clipboard.writeText(text);
   });
   handle('reader:import-book', async () => {
     const result = await dialog.showOpenDialog(mainWindow!, { title: '导入 EPUB 书籍', filters: [{ name: 'EPUB 电子书', extensions: ['epub'] }], properties: ['openFile'] });
@@ -150,6 +154,8 @@ function registerIpc(): void {
     if (occurrence) broadcast({ reason: 'vocabulary', bookId: occurrence.bookId });
   });
   handle('reader:get-settings', () => settings());
+  handle('reader:save-external-translation', async input => { externalTranslation!.savePreferences(input); return settings(); });
+  handle('reader:request-selection-permission', async () => { externalTranslation!.requestPermission(); return settings(); });
   handle('reader:save-settings', async input => {
     const update = validSettings(input);
     if (update.apiKey !== undefined) await vault.set(update.apiKey);
@@ -218,6 +224,7 @@ async function createWindow(): Promise<void> {
       pending.reject(new Error('阅读窗口已关闭。'));
     }
     if (mainWindow === window) mainWindow = null;
+    if (!externalTranslation?.shouldStayRunning() && process.platform !== 'darwin') externalTranslation?.closePopup();
     lifecycle.windowClosed(window);
   });
   if (rendererUrl) {
@@ -240,12 +247,27 @@ else {
   app.on('activate', () => {
     if (app.isReady() && queue) void lifecycle.activate().catch(error => dialog.showErrorBox('无法打开阅间', String(error)));
   });
-  app.on('before-quit', event => lifecycle.beforeQuit(event));
+  app.on('before-quit', event => {
+    lifecycle.beforeQuit(event);
+    // A copy fallback must finish its conditional clipboard restoration before
+    // Electron terminates, even when the reading window has already closed.
+    if (externalTranslation?.hasPendingCapture()) {
+      event.preventDefault();
+      void externalTranslation.settled().then(() => { if (lifecycle.isQuitting()) app.quit(); });
+    }
+  });
   app.whenReady().then(async () => {
     store = new ReaderStore(app.getPath('userData'));
     await upgradeLegacyBookLanguages(store);
     vault = new KeyVault(app.getPath('userData'));
     queue = new AnalysisQueue(store, { getApiKey: () => vault.get(), getModel: () => store.getSetting('model') || 'deepseek-flash', onChange: broadcast });
+    externalTranslation = new ExternalTranslation({
+      getApiKey: () => vault.get(), getModel: () => store.getSetting('model') || 'deepseek-flash',
+      getSetting: key => store.getSetting(key), setSetting: (key, value) => store.setSetting(key, value),
+      onSettingsChanged: () => broadcast({ reason: 'settings' }), openMainWindow: () => lifecycle.activate(),
+      isQuitting: () => lifecycle.isQuitting(),
+    });
+    externalTranslation.initialize();
     const menuTemplate = applicationMenuTemplate(process.platform);
     Menu.setApplicationMenu(menuTemplate ? Menu.buildFromTemplate(menuTemplate) : null);
     registerIpc();

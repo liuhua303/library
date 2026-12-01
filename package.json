@@ -1,6 +1,6 @@
 {
   "name": "yuejian-reader",
-  "version": "0.5.0-dev.3",
+  "version": "0.6.0-dev.0",
   "private": true,
   "description": "阅间 · 本地英日阅读器",
   "author": "Yuejian",
@@ -8,9 +8,10 @@
   "main": "app/main.cjs",
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "tsc --noEmit && vite build && node scripts/build-main.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/build-native.mjs && node scripts/build-main.mjs",
+    "build:native": "node scripts/build-native.mjs",
     "test": "vitest run",
-    "test:e2e": "node scripts/smoke.mjs && node scripts/reader-interactions.mjs && node scripts/reader-color-smoke.mjs && node scripts/reader-selection-smoke.mjs && node scripts/visual-redesign-smoke.mjs && node scripts/reading-preferences-smoke.mjs && node scripts/immersive-reading-smoke.mjs && node scripts/japanese-smoke.mjs && node scripts/language-recovery-smoke.mjs && node scripts/translation-smoke.mjs && node scripts/japanese-selection-smoke.mjs && node scripts/japanese-layout-selection-smoke.mjs",
+    "test:e2e": "node scripts/smoke.mjs && node scripts/reader-interactions.mjs && node scripts/reader-color-smoke.mjs && node scripts/reader-selection-smoke.mjs && node scripts/visual-redesign-smoke.mjs && node scripts/reading-preferences-smoke.mjs && node scripts/immersive-reading-smoke.mjs && node scripts/japanese-smoke.mjs && node scripts/language-recovery-smoke.mjs && node scripts/translation-smoke.mjs && node scripts/japanese-selection-smoke.mjs && node scripts/japanese-layout-selection-smoke.mjs && node scripts/external-translation-smoke.mjs",
     "dist": "npm run build && electron-builder --win nsis --x64",
     "dist:mac": "node scripts/build-mac.mjs",
     "dist:mac:local": "node scripts/build-mac.mjs --local"
@@ -26,6 +27,7 @@
       "package.json"
     ],
     "asar": true,
+    "asarUnpack": ["app/native/*.node"],
     "win": {
       "target": [
         {
@@ -91,6 +93,7 @@
     "electron-builder": "26.18.0",
     "esbuild": "latest",
     "jsdom": "^26.1.0",
+    "node-gyp": "12.4.0",
     "playwright": "latest",
     "typescript": "latest",
     "vite": "8.3.8",

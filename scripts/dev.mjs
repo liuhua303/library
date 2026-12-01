@@ -5,6 +5,7 @@ import electron from 'electron';
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 process.chdir(projectRoot);
 console.log('正在构建桌面主进程…');
+await import('./build-native.mjs');
 await import('./build-main.mjs');
 const server = await createServer({ server: { host: '127.0.0.1', port: 5173, strictPort: false } });
 await server.listen();

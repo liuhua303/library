@@ -91,6 +91,7 @@ export interface VocabularyEntry {
 export interface AppSettings {
   hasApiKey: boolean;
   model: string;
+  externalTranslation?: import('./external-translation').ExternalTranslationSettings;
 }
 
 export interface DataChange {
@@ -115,6 +116,8 @@ export interface ReaderApi {
   updateAnchor(id: string, anchor: TextAnchor): Promise<void>;
   getSettings(): Promise<AppSettings>;
   saveSettings(settings: { apiKey?: string; model?: string }): Promise<AppSettings>;
+  saveExternalTranslation(settings: import('./external-translation').ExternalTranslationPreferences): Promise<AppSettings>;
+  requestSelectionPermission(): Promise<AppSettings>;
   setOnline(online: boolean): void;
   onDataChanged(listener: (change: DataChange) => void): () => void;
 }

@@ -13,7 +13,7 @@ function preventableEvent() {
 }
 
 /** Simulates Electron's before-quit -> window close -> will-quit sequence. */
-function desktop(platform: NodeJS.Platform, { initialWindow = true, createGate }: { initialWindow?: boolean; createGate?: Promise<void> } = {}) {
+function desktop(platform: NodeJS.Platform, { initialWindow = true, createGate, keepRunning = false }: { initialWindow?: boolean; createGate?: Promise<void>; keepRunning?: boolean } = {}) {
   const events: string[] = [];
   const saves: ReturnType<typeof deferred>[] = [];
   const decisions: ('retry' | 'cancel' | 'discard' | 'dialog-error')[] = [];
@@ -69,6 +69,9 @@ function desktop(platform: NodeJS.Platform, { initialWindow = true, createGate }
 
   lifecycle = new DesktopLifecycle<FakeWindow>({
     platform,
+    keepRunning: () => keepRunning,
+    onQuitRequested: () => events.push('cancel-external-work'),
+    onQuitCancelled: () => events.push('resume-external-work'),
     getWindow: () => current,
     createWindow: async () => { if (createGate) await createGate; addWindow(); },
     prepareClose: window => {
@@ -105,6 +108,29 @@ describe('platform application menus', () => {
 });
 
 describe('desktop save and quit lifecycle', () => {
+  it('saves and closes the Windows reading window while retaining an enabled translator until explicit quit', async () => {
+    const app = desktop('win32', { keepRunning: true });
+    const window = app.current!;
+    window.close();
+    app.saves[0].resolve();
+    await vi.waitFor(() => expect(window.destroyed).toBe(true));
+    expect(app.disposed).toBe(0);
+    expect(app.quitAttempts).toBe(0);
+    app.lifecycle.allWindowsClosed();
+    expect(app.quitAttempts).toBe(0);
+    await app.lifecycle.activate();
+    expect(app.created).toBe(2);
+    app.quit();
+    expect(app.events).toContain('cancel-external-work');
+    app.decisions.push('cancel');
+    app.saves[1].reject(new Error('Save failed'));
+    await vi.waitFor(() => expect(app.events).toContain('resume-external-work'));
+    expect(app.lifecycle.isQuitting()).toBe(false);
+    expect(app.disposed).toBe(0);
+    app.quit();
+    app.saves[2].resolve();
+    await vi.waitFor(() => expect(app.disposed).toBe(1));
+  });
   it('on Windows keeps storage alive while a normal close saves, then quits and disposes once', async () => {
     const app = desktop('win32');
     const window = app.current!;

@@ -36,6 +36,8 @@ const api: ReaderApi = {
   updateAnchor: (id, anchor) => ipcRenderer.invoke('reader:update-anchor', id, anchor),
   getSettings: () => ipcRenderer.invoke('reader:get-settings'),
   saveSettings: settings => ipcRenderer.invoke('reader:save-settings', settings),
+  saveExternalTranslation: settings => ipcRenderer.invoke('reader:save-external-translation', settings),
+  requestSelectionPermission: () => ipcRenderer.invoke('reader:request-selection-permission'),
   setOnline: online => ipcRenderer.send('reader:set-online', online),
   onDataChanged: listener => {
     const handler = (_event: Electron.IpcRendererEvent, change: DataChange) => listener(change);

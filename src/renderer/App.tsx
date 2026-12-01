@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, ChevronDown, CircleAlert, Clock3, Eye, EyeOff, Key
 import type { AppSettings, BookRecord, CollectInput, DataChange, Occurrence, ReaderTheme, SourceLanguage, TaskStatus, VocabularyEntry } from '../shared/types';
 import { EpubReader, type EpubReaderHandle } from './components/EpubReader';
 import { findPhraseBounds } from './reader/text';
+import { DEFAULT_TRANSLATION_SHORTCUT } from '../shared/external-translation';
 
 const KIND_LABEL = { word: '单词', phrase: '短语', sentence: '句子' };
 
@@ -129,6 +130,9 @@ function SettingsDialog({ settings, onClose, onSaved }: { settings: AppSettings;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [externalEnabled, setExternalEnabled] = useState(settings.externalTranslation?.enabled ?? false);
+  const [shortcut, setShortcut] = useState((settings.externalTranslation?.shortcut || DEFAULT_TRANSLATION_SHORTCUT).replace(/CommandOrControl|CmdOrCtrl/gi, navigator.userAgent.includes('Mac') ? 'Cmd' : 'Ctrl'));
+  const [externalStatus, setExternalStatus] = useState(settings.externalTranslation);
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -153,7 +157,11 @@ function SettingsDialog({ settings, onClose, onSaved }: { settings: AppSettings;
   async function save(clear = false) {
     setSaving(true); setError(''); setSaved(false);
     try {
-      const next = await window.readerApi.saveSettings({ model: model.trim() || 'deepseek-flash', ...(clear ? { apiKey: '' } : apiKey.trim() ? { apiKey: apiKey.trim() } : {}) });
+      let next = await window.readerApi.saveSettings({ model: model.trim() || 'deepseek-flash', ...(clear ? { apiKey: '' } : apiKey.trim() ? { apiKey: apiKey.trim() } : {}) });
+      if (externalEnabled !== (settings.externalTranslation?.enabled ?? false) || shortcut !== (settings.externalTranslation?.shortcut || DEFAULT_TRANSLATION_SHORTCUT).replace(/CommandOrControl|CmdOrCtrl/gi, navigator.userAgent.includes('Mac') ? 'Cmd' : 'Ctrl')) {
+        next = await window.readerApi.saveExternalTranslation({ enabled: externalEnabled, shortcut });
+      }
+      setExternalStatus(next.externalTranslation);
       onSaved(next); setApiKey(''); setSaved(true);
     } catch (reason) { setError(errorMessage(reason)); }
     finally { setSaving(false); }
@@ -167,6 +175,13 @@ function SettingsDialog({ settings, onClose, onSaved }: { settings: AppSettings;
         <div className="password-field"><input id="api-key" autoComplete="off" spellCheck={false} type={showKey ? 'text' : 'password'} value={apiKey} onChange={event => { setApiKey(event.target.value); setSaved(false); }} placeholder={settings.hasApiKey ? '输入新密钥以替换，留空则保留' : '粘贴你的 API 密钥'} /><button type="button" className="icon-button" aria-label={showKey ? '隐藏密钥' : '显示密钥'} onClick={() => setShowKey(value => !value)}>{showKey ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
         <label className="field-label model-label" htmlFor="model-name">模型名称</label>
         <input id="model-name" className="text-input" value={model} spellCheck={false} onChange={event => { setModel(event.target.value); setSaved(false); }} placeholder="deepseek-flash" />
+        <div className="external-translation-settings">
+          <label className="translation-toggle" htmlFor="external-translation-enabled"><span>划词翻译</span><input id="external-translation-enabled" type="checkbox" checked={externalEnabled} disabled={saving} onChange={event => { setExternalEnabled(event.target.checked); setSaved(false); }} /></label>
+          <label className="field-label" htmlFor="translation-shortcut">快捷键</label>
+          <input id="translation-shortcut" className="text-input" value={shortcut} disabled={!externalEnabled || saving} spellCheck={false} onChange={event => { setShortcut(event.target.value); setSaved(false); }} />
+          {externalStatus?.message && <p className="inline-error" role="status">{externalStatus.message}</p>}
+          {externalEnabled && externalStatus?.nativeAvailable && !externalStatus.accessibilityGranted && <button className="text-button" type="button" disabled={saving} onClick={() => { void window.readerApi.requestSelectionPermission().then(next => { setExternalStatus(next.externalTranslation); onSaved(next); }).catch(reason => setError(errorMessage(reason))); }}>授予辅助功能权限</button>}
+        </div>
         {error && <div className="inline-error" role="alert"><CircleAlert size={16} /><span>{error}</span></div>}
         {saved && <p className="settings-success" role="status"><Check size={16} />已保存</p>}
         <div className="dialog-actions">{settings.hasApiKey && <button className="text-button delete-key" type="button" disabled={saving} onClick={() => void save(true)}>移除密钥</button>}<button className="primary-button" type="submit" disabled={saving}>{saving ? <LoaderCircle size={16} className="spinning" /> : <Check size={16} />}{saving ? '正在保存' : '保存设置'}</button></div>

@@ -1,6 +1,6 @@
 # 开发说明
 
-状态：当前开发与维护约定；`codex/japanese-support` 分支为 0.5.0-dev.3，已集中制作含当前修复的 Windows／Mac 试用包并通过对应自动检查，已于 2026-12-01 按用户要求合并至 `main`。本版实际打包与检查见 [0.5.0-dev.3 验证报告](./verification/0.5.0-dev.3.md)，前轮源码验证保留在 [0.5.0-dev.2](./verification/0.5.0-dev.2.md)。更新日期：2026-12-01。
+状态：`main` 已于 2026-12-01 合并 0.5.0-dev.3 修复；当前新分支 `codex/external-selection-translation` 为 0.6.0-dev.0，开发外部划词翻译，不生成新安装包。新检查见 [0.6.0-dev.0 报告](./verification/0.6.0-dev.0.md)，旧包归属见 [0.5.0-dev.3](./verification/0.5.0-dev.3.md)。更新日期：2026-12-01。
 
 源码仓库为 [liuhua303/library](https://github.com/liuhua303/library)。用户已确认日语适配流程，并要求修复英日多段选文漏译；日语修复分支已按用户要求合并至 `main`。旧书语言修复的自动检查与产物见 [0.5.0-dev.1 历史报告](./verification/0.5.0-dev.1.md)，首次日语包见 [0.5.0-dev.0 历史报告](./verification/0.5.0-dev.0.md)，不作为本轮修复通过证明。标签 `v0.4.0-dev.1` 保留历史已检查版本，产物见 [历史报告](./verification/0.4.0-dev.1.md)。Mac 试用包为 ad-hoc 签名、未公证；正式 Developer ID 签名和公证尚未配置，安装及原生交互的人工验收仍未完成，真实模型质量单独验收。
 
@@ -111,6 +111,18 @@ EPUB.js 0.3.93 会将 OPF 翻页方向写入正文方向，且默认只读取 ht
 
 完整性检查能识别漏单元、重复与错序，不证明每个译文在语义上完整或准确；真实长选文质量留在当前需求的待核对事项中。旧版已错误标为完成的译文不自动覆盖，取消该处并重新收录后按新协议解析。
 
+### 外部划词翻译
+
+纯翻译协议位于 `text-translation.ts`，阅读器句段和外部翻译共同复用；词语释义协议保留。`InstantTranslationService` 只保留内存状态，不依赖书籍、CFI、持久任务或数据库。请求编号在读取密钥前更新，每次异步返回均检查编号和取消状态；关闭及主动取消不冒充超时。外部错误不沿用“联网后自动继续”的持久队列提示。
+
+`ExternalTranslation` 管理快捷键、独立窗口和托盘。外部窗口使用独立 preload，仅开放状态、重试、取消、复制当前结果和关闭；IPC 同时验证 sender 和主 frame，不能放宽原阅读器的信任边界。模型请求仍在主进程，renderer 不获得密钥或文件权限。
+
+跨应用取词由宿主进程加载 C Node-API 扩展：Windows UIA／SendInput，Mac AX／NSPasteboard／CGEvent。热键当刻同步记录来源窗口，串行后台任务在开始、复制前后核对上下文；旧任务完成必要的剪贴板恢复后才能开始下一次复制。原生协议、支持的剪贴板格式、取消和平台限制见 [native/README](../native/README.md)。Mac 的 `changeCount` 无跨进程原子比较并恢复接口，不承诺绝对无竞态；Windows 延迟渲染原生读取也不能被 JavaScript 强制终止。
+
+开发构建需要 Python、MSVC 2022 加 Windows SDK，或 Apple Silicon Mac 的 Xcode 命令行工具和 SDK 15.4+；运行目标仍为 macOS 13+。`npm run build` 和 `npm run dev` 均编译匹配当前 Electron 的扩展，输出 `app/native/selection.node`，打包显式 `asarUnpack`，Mac 随应用签名。`node scripts/build-native.mjs --test` 检查纯策略、真实扩展加载和同一 N-API 调度器的内存样本，不等同于真实外部应用取词。
+
+`node scripts/external-translation-smoke.mjs` 是源码隔离回归：`APP_TEST_MODE=1`、`SELECTION_TEST_FIXTURE=1` 下使用单独编译的取词样本，模拟模型、密钥保护和复制译文，覆盖浮窗、后台和重启；不会操作用户剪贴板。生产加载不接受该样本。Windows 真实 UIA 检查仅在双测试开关下禁止复制兜底，以保证失败时不碰系统剪贴板。Mac 工作流的 `checks_only` 模式只构建源码和运行检查，跳过 DMG；默认集中打包入口不变。
+
 ### 本机数据与隔离运行
 
 应用使用 Electron 的 `userData` 目录保存 `reader.sqlite`、`books/` 下的 EPUB 副本和加密的 `deepseek-key.bin`；具体绝对路径由当前运行账户和应用环境决定。日常数据位于项目目录外，卸载默认保留。
@@ -197,7 +209,7 @@ node scripts/check-package.mjs "release/win-unpacked/阅间.exe"
 
 ## Mac 准备与打包
 
-当前 Mac 构建目标固定 Apple Silicon arm64，不扩展 Intel 或 universal。以下命令需在 macOS 上执行，可使用本地 Mac 或下述 GitHub macOS runner，不能直接在 Windows 主机执行。版本号以 [package.json](../package.json) 为准，当前分支源码为 `0.5.0-dev.3`，本轮 Mac 构建与交付状态见 [0.5.0-dev.3 报告](./verification/0.5.0-dev.3.md)；`0.5.0-dev.1` 与 `0.5.0-dev.0` DMG 保留为历史产物，`v0.4.0-dev.1` 标签对应的旧包仍作为历史已检查版本保留。各版实际结果分别写入对应验证报告。
+当前 Mac 构建目标固定 Apple Silicon arm64，不扩展 Intel 或 universal。以下命令需在 macOS 上执行，可使用本地 Mac 或下述 GitHub macOS runner，不能直接在 Windows 主机执行。版本号以 [package.json](../package.json) 为准，当前分支源码为 `0.6.0-dev.0`（本轮不打包），已交付的 0.5.0-dev.3 Mac 构建与交付状态见 [0.5.0-dev.3 报告](./verification/0.5.0-dev.3.md)；`0.5.0-dev.1` 与 `0.5.0-dev.0` DMG 保留为历史产物，`v0.4.0-dev.1` 标签对应的旧包仍作为历史已检查版本保留。各版实际结果分别写入对应验证报告。
 
 ### 本机试用包
 

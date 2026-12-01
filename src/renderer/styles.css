@@ -124,6 +124,21 @@ input::placeholder { color: rgb(0 0 0 / 50%); }
 .text-button { padding: 8px 0; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
 .delete-key { margin-right: auto; }
 .settings-success { display: flex; align-items: center; gap: 7px; margin-top: 17px; font-size: 14px; }
+.settings-dialog { max-height: calc(100vh - 48px); overflow-y: auto; }
+.external-translation-settings { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px; }
+.translation-toggle { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-size: 14px; }
+.translation-toggle input { width: 18px; height: 18px; accent-color: #111; }
+.instant-translation { height: 100%; display: flex; flex-direction: column; border: 1px solid var(--line); padding: 18px 20px 12px; }
+.instant-translation-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-shrink: 0; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.instant-translation-header h1 { font-size: 16px; font-weight: 500; }
+.instant-translation-content { overflow-y: auto; flex: 1; min-height: 0; padding: 16px 1px; }
+.instant-translation-result, .instant-translation-source p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.85; font-size: 16px; }
+.instant-translation-source { margin-bottom: 16px; color: #555; font-size: 13px; }
+.instant-translation-source summary { cursor: pointer; }
+.instant-translation-source p { font-size: 14px; padding-top: 10px; }
+.instant-translation-loading, .instant-translation-actions, .instant-translation-actions button { display: flex; align-items: center; gap: 8px; }
+.instant-translation-loading { color: #666; font-size: 14px; }
+.instant-translation-actions { justify-content: flex-end; gap: 24px; min-height: 34px; border-top: 1px solid var(--line); padding-top: 8px; }
 .inline-error { display: flex; align-items: flex-start; gap: 8px; margin-top: 17px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .inline-error > svg { flex-shrink: 0; margin-top: 3px; }
 .spinning { animation: spin 1.1s linear infinite; }
