@@ -146,7 +146,7 @@ struct DirectSelection {
 bool ReadRange(CFTypeRef value, CFRange& range) {
   return value && CFGetTypeID(value) == AXValueGetTypeID()
       && AXValueGetType((AXValueRef)value) == kAXValueCFRangeType
-      && AXValueGetValue((AXValueRef)value, kAXValueCFRangeType, &range)
+      && AXValueGetValue((AXValueRef)value, static_cast<AXValueType>(kAXValueCFRangeType), &range)
       && range.location >= 0 && range.length >= 0;
 }
 
@@ -208,7 +208,7 @@ DirectSelection ReadElement(AXUIElementRef element, std::atomic_bool& cancelled,
     for (const auto& range : ranges) {
       if (!range.length) continue;
       if (cancelled.load() || Clock::now() >= deadline) return {};
-      ScopedCF<AXValueRef> parameter(AXValueCreate(kAXValueCFRangeType, &range));
+      ScopedCF<AXValueRef> parameter(AXValueCreate(static_cast<AXValueType>(kAXValueCFRangeType), &range));
       CFTypeRef raw = nullptr;
       const AXError error = AXUIElementCopyParameterizedAttributeValue(element,
           kAXStringForRangeParameterizedAttribute, parameter.get(), &raw);
