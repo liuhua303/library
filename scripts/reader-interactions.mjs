@@ -165,7 +165,7 @@ try {
   assert.ok(nextPageWords.length > 10);
   const newEnd = nextPageWords[8];
   await page.getByRole('button', { name: '调整终点', exact: true }).click();
-  await page.mouse.click(newEnd.x, newEnd.y);
+  await page.mouse.click(newEnd.after.x, newEnd.after.y);
   const crossPageText = await selectionText();
   assert.ok(crossPageText.length > original.length + 40, '跨页终点应包含两页之间的文本');
   assert.ok(crossPageText.startsWith('When Clara'));

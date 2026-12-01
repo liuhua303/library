@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "recordedAt": "2026-11-29T10:42:18.012Z",
+  "timeZone": "Asia/Shanghai",
+  "isolatedTemporaryLibrary": true,
+  "originalEpubAccess": "read-only import copy",
+  "originalDatabaseWritten": false,
+  "realApiKeyUsed": false,
+  "modelRequests": 0,
+  "visibleGraphemes": 563,
+  "selectedUtf16Length": 583,
+  "checks": [
+    "forward-continuous-drag-paint-and-clipboard",
+    "reverse-continuous-drag-paint-and-clipboard"
+  ]
+}

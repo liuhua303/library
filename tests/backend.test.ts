@@ -172,7 +172,7 @@ describe('analysis validation', () => {
     const selected = input(book.id, 'She will give up soon.', 'She will give up soon.');
     selected.kind = 'sentence';
     const occurrence = store.collect(selected);
-    expect(validateAnalysis({ meaningZh: '她很快就会放弃。' }, occurrence)).toEqual({ kind: 'sentence', targetText: selected.text, meaningZh: '她很快就会放弃。' });
+    expect(validateAnalysis({ kind: 'sentence', targetText: selected.text, meaningZh: '她很快就会放弃。' }, occurrence)).toEqual({ kind: 'sentence', targetText: selected.text, meaningZh: '她很快就会放弃。' });
   });
 
   it('sends one non-thinking structured request and rejects blank JSON output', async () => {
@@ -313,7 +313,7 @@ async function epub(options: { fixed?: boolean; encrypted?: boolean; fontOnly?: 
 
 describe('book compatibility and input validation', () => {
   it('reads ordinary EPUB metadata and permits font obfuscation', async () => {
-    expect(await inspectEpub(await epub({ fontOnly: true }))).toEqual({ title: 'Sample & Test', author: 'Author' });
+    expect(await inspectEpub(await epub({ fontOnly: true }))).toEqual({ title: 'Sample & Test', author: 'Author', language: 'en', languageSource: 'unknown' });
   });
   it('distinguishes protected content and fixed layout from ordinary EPUB', async () => {
     await expect(inspectEpub(await epub({ encrypted: true }))).rejects.toThrow('受保护');

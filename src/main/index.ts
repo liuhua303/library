@@ -7,6 +7,7 @@ import type { AppSettings, DataChange } from '../shared/types';
 import { extractEpubCover, inspectEpub } from './epub';
 import { AnalysisQueue } from './queue';
 import { ReaderStore } from './store';
+import { upgradeLegacyBookLanguages } from './book-language-upgrade';
 import { KeyVault } from './vault';
 import { validAnchor, validBookmark, validBookPatch, validCollect, validId, validSettings } from './validation';
 import { applicationMenuTemplate, DesktopLifecycle } from './platform';
@@ -111,7 +112,7 @@ function registerIpc(): void {
     if (path.extname(filePath).toLowerCase() !== '.epub') throw new Error('请选择 EPUB 文件。');
     const bytes = await readFile(filePath);
     const metadata = await inspectEpub(bytes);
-    const book = store.addBook(bytes, { title: metadata.title || path.basename(filePath, path.extname(filePath)), author: metadata.author || '作者未知', fileName: path.basename(filePath) });
+    const book = store.addBook(bytes, { title: metadata.title || path.basename(filePath, path.extname(filePath)), author: metadata.author || '作者未知', fileName: path.basename(filePath), language: metadata.language, languageSource: metadata.languageSource });
     broadcast({ reason: 'books', bookId: book.id });
     return book;
   });
@@ -139,8 +140,8 @@ function registerIpc(): void {
     const occurrence = store.removeOccurrence(validId(id));
     if (occurrence) broadcast({ reason: 'vocabulary', bookId: occurrence.bookId });
   });
-  handle('reader:retry-occurrence', id => {
-    const occurrence = store.retry(validId(id));
+  handle('reader:retry-occurrence', (id, replacement) => {
+    const occurrence = store.retry(validId(id), replacement === undefined ? undefined : validCollect(replacement));
     if (occurrence) broadcast({ reason: 'vocabulary', bookId: occurrence.bookId });
     queue.resume();
   });
@@ -183,7 +184,7 @@ async function createWindow(): Promise<void> {
   const rendererUrl = !app.isPackaged ? process.env.ELECTRON_RENDERER_URL : undefined;
   mainWindow = new BrowserWindow({
     width: 1440, height: 960, minWidth: 1050, minHeight: 680,
-    title: '阅间 · 英语阅读器', backgroundColor: '#ffffff',
+    title: '阅间 · 阅读器', backgroundColor: '#ffffff',
     show: false, autoHideMenuBar: process.platform !== 'darwin',
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, offscreen: Boolean(process.env.APP_TEST_MODE), backgroundThrottling: false },
   });
@@ -234,14 +235,15 @@ const hasLock = process.env.APP_TEST_MODE || app.requestSingleInstanceLock();
 if (!hasLock) app.quit();
 else {
   app.on('second-instance', () => {
-    if (app.isReady() && store) void lifecycle.activate().catch(error => dialog.showErrorBox('无法打开阅间', String(error)));
+    if (app.isReady() && queue) void lifecycle.activate().catch(error => dialog.showErrorBox('无法打开阅间', String(error)));
   });
   app.on('activate', () => {
-    if (app.isReady() && store) void lifecycle.activate().catch(error => dialog.showErrorBox('无法打开阅间', String(error)));
+    if (app.isReady() && queue) void lifecycle.activate().catch(error => dialog.showErrorBox('无法打开阅间', String(error)));
   });
   app.on('before-quit', event => lifecycle.beforeQuit(event));
   app.whenReady().then(async () => {
     store = new ReaderStore(app.getPath('userData'));
+    await upgradeLegacyBookLanguages(store);
     vault = new KeyVault(app.getPath('userData'));
     queue = new AnalysisQueue(store, { getApiKey: () => vault.get(), getModel: () => store.getSetting('model') || 'deepseek-flash', onChange: broadcast });
     const menuTemplate = applicationMenuTemplate(process.platform);

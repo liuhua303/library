@@ -1,4 +1,4 @@
-import type { BookmarkInput, BookRecord, CollectInput, ReaderTheme, TextAnchor } from '../shared/types';
+import type { BookmarkInput, BookRecord, CollectInput, ReaderTheme, SourceLanguage, TextAnchor } from '../shared/types';
 
 export function assertObject(value: unknown): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('操作参数无效。');
@@ -35,7 +35,20 @@ export function validCollect(value: unknown): CollectInput {
   const context = validText(value.context, '上下文', 24_000);
   if (anchor.endOffset - anchor.contextStartOffset > context.length) throw new Error('上下文未包含完整选区。');
   const chapterTitle = validText(value.chapterTitle, '章节名称', 1000, true);
-  return { bookId, text, kind: value.kind as CollectInput['kind'], anchor, context, chapterTitle };
+  let paragraphBreaks: number[] | undefined;
+  if ('paragraphBreaks' in value) {
+    if (!Array.isArray(value.paragraphBreaks) || value.paragraphBreaks.length >= text.length) throw new Error('选文段落边界无效。');
+    let previous = 0;
+    paragraphBreaks = value.paragraphBreaks.map(offset => {
+      if (typeof offset !== 'number' || !Number.isSafeInteger(offset) || offset <= previous || offset >= text.length) throw new Error('选文段落边界无效。');
+      previous = offset;
+      return offset;
+    });
+  }
+  return {
+    bookId, text, kind: paragraphBreaks?.length ? 'sentence' : value.kind as CollectInput['kind'], anchor, context, chapterTitle,
+    ...(paragraphBreaks ? { paragraphBreaks } : {}),
+  };
 }
 
 export function validBookmark(value: unknown): BookmarkInput {
@@ -50,9 +63,9 @@ export function validBookmark(value: unknown): BookmarkInput {
   return { bookId, cfi, chapterTitle, excerpt, progress };
 }
 
-export function validBookPatch(value: unknown): Partial<Pick<BookRecord, 'lastLocation' | 'progress' | 'fontSize' | 'theme'>> {
+export function validBookPatch(value: unknown): Partial<Pick<BookRecord, 'lastLocation' | 'progress' | 'fontSize' | 'theme' | 'language'>> {
   assertObject(value);
-  const patch: Partial<Pick<BookRecord, 'lastLocation' | 'progress' | 'fontSize' | 'theme'>> = {};
+  const patch: Partial<Pick<BookRecord, 'lastLocation' | 'progress' | 'fontSize' | 'theme' | 'language'>> = {};
   if ('lastLocation' in value) {
     if (value.lastLocation !== null && (typeof value.lastLocation !== 'string' || !value.lastLocation.startsWith('epubcfi(') || value.lastLocation.length > 8000)) throw new Error('阅读位置无效。');
     patch.lastLocation = value.lastLocation as string | null;
@@ -68,6 +81,10 @@ export function validBookPatch(value: unknown): Partial<Pick<BookRecord, 'lastLo
   if ('theme' in value) {
     if (typeof value.theme !== 'string' || !['original', 'quiet', 'paper', 'bold', 'calm', 'focus'].includes(value.theme)) throw new Error('阅读主题无效。');
     patch.theme = value.theme as ReaderTheme;
+  }
+  if ('language' in value) {
+    if (value.language !== 'en' && value.language !== 'ja') throw new Error('书籍语言无效。');
+    patch.language = value.language as SourceLanguage;
   }
   return patch;
 }

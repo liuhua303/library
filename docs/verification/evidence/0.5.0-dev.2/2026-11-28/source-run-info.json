@@ -1,0 +1,126 @@
+{
+  "version": "0.5.0-dev.2",
+  "recordedAt": "2026-11-28T14:07:43.840Z",
+  "timeZone": "Asia/Shanghai",
+  "branch": "codex/japanese-support",
+  "baseCommit": "a42fb2615203f32d63ec33ae9a80ad1b36664c9c",
+  "workspace": "Application code, tests and documents modified, not committed.",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.12.0",
+    "electron": "45.5.0"
+  },
+  "unit": {
+    "passed": true,
+    "files": 14,
+    "tests": 238,
+    "command": "npm.cmd test -- --reporter=default --reporter=json --outputFile=artifacts/translation-unit-results.json"
+  },
+  "build": {
+    "passed": true,
+    "command": "npm.cmd run build"
+  },
+  "e2e": {
+    "passed": true,
+    "command": "npm.cmd run test:e2e",
+    "suites": [
+      "smoke-result.json",
+      "reader-interactions-result.json",
+      "reader-color-result.json",
+      "reader-selection-result.json",
+      "visual-redesign-result.json",
+      "reading-preferences-result.json",
+      "immersive-reading-result.json",
+      "japanese-result.json",
+      "language-recovery-result.json",
+      "translation-result.json"
+    ]
+  },
+  "sources": [
+    {
+      "file": ".github/workflows/build-mac.yml",
+      "sha256": "A4AC2E1E70E4B78CEEEB61D5F38640B73DAE95A9FF6C3429E9DAC780D0DC1DFC"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "00933C09AC5F291A779B55BF89E3CDDD73892017B27913F6F53984CBB00276F4"
+    },
+    {
+      "file": "package.json",
+      "sha256": "046C1D297DCD1B0B9AA337CA8B908873D2D3DF31675090897B419428EC64E321"
+    },
+    {
+      "file": "src/main/analysis.ts",
+      "sha256": "6B66C18D3D159FBF0DC5AB197D652BCD14FD5D24C82A1B8FC968503CACAFFC70"
+    },
+    {
+      "file": "src/main/store.ts",
+      "sha256": "669824E99A8F5CD9E8124523C32E69DE3A9733ABB2DE28DAC2301265F7BDA3E0"
+    },
+    {
+      "file": "src/main/validation.ts",
+      "sha256": "EAFFF4CFF1062FB2E7EA26EE739DF10E22882599B78C213DC0A7E18458172B45"
+    },
+    {
+      "file": "src/renderer/App.tsx",
+      "sha256": "320404EB9881ACC91D9288289A3A21CF75FF5BFE5A8A7AD0F771D7A4B51D5D25"
+    },
+    {
+      "file": "src/renderer/components/EpubReader.tsx",
+      "sha256": "15CE92B38D0D46A1772F71D5998A83E610EEA6DD3C30E98FB060DBCA7FA8A9AD"
+    },
+    {
+      "file": "src/renderer/reader/text.ts",
+      "sha256": "691332A32E4F30598E786F5BAA00E54E105929F9E7BCBA47DFCC5C36C1591BEA"
+    },
+    {
+      "file": "src/renderer/styles.css",
+      "sha256": "8298D5DDFC5C2F46E303F3449071E99E241B8355968DAFBC18E23EF49419E9B9"
+    },
+    {
+      "file": "src/shared/types.ts",
+      "sha256": "EFAA48D529A981EB1BCB9C391AEFD30911B41E54245F830E9FDCE2A8B1341DB6"
+    },
+    {
+      "file": "tests/backend.test.ts",
+      "sha256": "0E5310FAA380D0D2654A2F865618FF60194BAC6568142A8B114FFE442C3B040F"
+    },
+    {
+      "file": "tests/japanese-analysis.test.ts",
+      "sha256": "46C9CDC7F99C95421B9FBE8D872BA305E01AEA8762F85BD0F9462BA909A0C6B7"
+    },
+    {
+      "file": "tests/japanese-text.test.ts",
+      "sha256": "6362CC5CD237DA8588F8387943A941BA62B5E104D6832FF193EBF406DC632E0B"
+    },
+    {
+      "file": "tests/library-navigation.test.tsx",
+      "sha256": "EE83CCDD725D5FA0A5CAD5E34FC8341D81FF9A8083004CA153626B646BBE8883"
+    },
+    {
+      "file": "tests/reader-text.test.ts",
+      "sha256": "083BC8109DCD037EC2AE8682B5085DFD76A031B60C40C7A958A72FAB37160A64"
+    },
+    {
+      "file": "scripts/translation-smoke.mjs",
+      "sha256": "6EC93BE003AB63E28A4953139B29D0F72A50CE172B36423878A2AA17AD46E2E4"
+    },
+    {
+      "file": "src/shared/translation.ts",
+      "sha256": "C389D72FA640FA7E27DCB661F076B59401E3F56C61396DEA355CBD4227A9E846"
+    },
+    {
+      "file": "tests/translation-analysis.test.ts",
+      "sha256": "29F31AD93A33E99FB08A2B2AFDBCA64DD1CA7326945701805AEB702789C84618"
+    },
+    {
+      "file": "tests/translation-store.test.ts",
+      "sha256": "34C8BAD8C96C54C0CBF5D6AA1978C77A25D0171356EB3CCCE08D5AB76BA3E2A5"
+    }
+  ],
+  "builtMain": {
+    "file": "app/main.cjs",
+    "sha256": "6EA0E54C2329DB62E8B666199A86CEA976AD2AA5638F36B4B659D365A2F978AF"
+  }
+}

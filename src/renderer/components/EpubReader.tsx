@@ -1,18 +1,25 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import ePub, { EpubCFI, type Book, type Contents, type Location, type NavItem, type Rendition } from 'epubjs';
 import { ArrowLeft, Bookmark, BookmarkCheck, BookMarked, Check, Copy, List, LoaderCircle, SlidersHorizontal, Trash2, X } from 'lucide-react';
-import type { BookmarkRecord, BookRecord, CollectInput, Occurrence, ReaderTheme, TextAnchor } from '../../shared/types';
+import type { BookmarkRecord, BookRecord, CollectInput, Occurrence, ReaderTheme, SourceLanguage, TextAnchor } from '../../shared/types';
 import { applyReaderStyles, setReaderCursorHidden } from '../reader/styles';
 import { READER_THEMES } from '../reader/themes';
-import { textClientRects, unionRects, type TextRect } from '../reader/geometry';
+import { selectionEndpoints, textClientRects, textMarkRects, unionRects, type TextRect } from '../reader/geometry';
+import { ReaderIframeView, ReaderManager } from '../reader/layout';
+import { selectionForAdjustment, selectionSnapshot, withSelectionFocus, type SelectionEndpoints } from '../reader/selection';
 import '../reader/reader.css';
 import {
-  boundsOfRange, caretOffsetAtPoint, findPhraseBounds, indexText, inferSelectionKind,
-  rangeFromOffsets, sameChapter, selectionContext, trimBounds, wordAtOffset,
+  boundsOfRange, caretOffsetAtPoint, hitTextAtPoint, findPhraseBounds, indexText, inferSelectionKind,
+  rangeFromOffsets, sameChapter, selectionContext, selectionParagraphBreaks, wordAtOffset,
   type TextBounds, type TextIndex,
 } from '../reader/text';
 
+export interface EpubReaderHandle {
+  retryOccurrence: (occurrence: Occurrence) => Promise<void>;
+}
+
 export interface EpubReaderProps {
+  ref?: Ref<EpubReaderHandle>;
   book: BookRecord;
   occurrences: Occurrence[];
   focusOccurrenceId?: string | null;
@@ -26,12 +33,13 @@ export interface EpubReaderProps {
   onFontSizeChange: (delta: number) => void;
   onSettings?: () => void;
   onThemeChange: (theme: ReaderTheme) => void;
+  onLanguageChange: (language: SourceLanguage) => Promise<void>;
   onToggleNotebook: () => void;
   notebookOpen: boolean;
   shortcutsDisabled: boolean;
 }
 
-interface Draft extends TextBounds {
+interface Draft extends TextBounds, SelectionEndpoints {
   chapterHref: string;
   chapterTitle: string;
   text: string;
@@ -48,6 +56,27 @@ interface HandlePoint {
   left: number;
   top: number;
   offscreen: boolean;
+  axis: 'horizontal' | 'vertical';
+}
+
+interface SelectionGesture {
+  pointerId: number;
+  generation: number;
+  chapterHref: string;
+  chapterTitle: string;
+  endpoints: SelectionEndpoints;
+  contents?: Contents;
+}
+
+interface ReflowRequest {
+  size?: { width: number; height: number };
+  appearance?: boolean;
+  fontSize?: number;
+}
+
+function makeDraft(index: TextIndex, endpoints: SelectionEndpoints, chapterHref: string, chapterTitle: string): Draft | null {
+  const snapshot = selectionSnapshot(index.text, endpoints);
+  return snapshot ? { ...endpoints, ...snapshot, chapterHref, chapterTitle } : null;
 }
 
 interface TocEntry { href: string; label: string; depth: number }
@@ -62,6 +91,26 @@ function visibleContents(rendition: Rendition | null): Contents[] {
 
 function frameFor(contents: Contents): HTMLIFrameElement | null {
   return contents.document.defaultView?.frameElement as HTMLIFrameElement | null;
+}
+
+function documentPoint(contents: Contents, clientX: number, clientY: number) {
+  const frame = frameFor(contents);
+  if (!frame) return null;
+  const rect = frame.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  return {
+    x: (clientX - rect.left) * frame.clientWidth / rect.width,
+    y: (clientY - rect.top) * frame.clientHeight / rect.height,
+  };
+}
+
+function outerPoint(contents: Contents, x: number, y: number) {
+  const frame = frameFor(contents);
+  const rect = frame?.getBoundingClientRect();
+  return rect && frame ? {
+    x: rect.left + x * rect.width / (frame.clientWidth || rect.width),
+    y: rect.top + y * rect.height / (frame.clientHeight || rect.height),
+  } : { x, y };
 }
 
 function chapterOf(book: Book, contents: Contents): string {
@@ -79,17 +128,17 @@ function rootFor(doc: Document): Element | null {
   return doc.body ?? doc.querySelector('body') ?? doc.documentElement;
 }
 
-function localRect(rect: TextRect, frame: DOMRect, viewport: DOMRect): Rect {
+function localRect(rect: TextRect, frame: DOMRect, viewport: DOMRect, scale = { x: 1, y: 1 }): Rect {
   return {
-    left: rect.left + frame.left - viewport.left,
-    top: rect.top + frame.top - viewport.top,
-    width: rect.width,
-    height: rect.height,
+    left: rect.left * scale.x + frame.left - viewport.left,
+    top: rect.top * scale.y + frame.top - viewport.top,
+    width: rect.width * scale.x,
+    height: rect.height * scale.y,
   };
 }
 
-function clippedRects(rects: TextRect[], frame: DOMRect, viewport: DOMRect): Rect[] {
-  return rects.map((rect) => localRect(rect, frame, viewport))
+function clippedRects(rects: TextRect[], frame: DOMRect, viewport: DOMRect, scale = { x: 1, y: 1 }): Rect[] {
+  return rects.map((rect) => localRect(rect, frame, viewport, scale))
     .filter((rect) => rect.width > 0 && rect.height > 0 && rect.left < viewport.width
       && rect.left + rect.width > 0 && rect.top < viewport.height && rect.top + rect.height > 0)
     .map((rect) => ({
@@ -115,6 +164,11 @@ export function EpubReader(props: EpubReaderProps) {
   const generationRef = useRef(0);
   const draftRef = useRef<Draft | null>(null);
   const pointerActiveRef = useRef(false);
+  const gestureRef = useRef<SelectionGesture | null>(null);
+  const gestureCleanupRef = useRef<(() => void) | null>(null);
+  const reflowRequestRef = useRef<ReflowRequest | null>(null);
+  const reflowTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const reflowPromiseRef = useRef<Promise<void> | null>(null);
   const adjustRef = useRef<'start' | 'end' | null>(null);
   const anchorsRef = useRef(new Map<string, TextAnchor>());
   const expansionAttempts = useRef(new Set<string>());
@@ -123,6 +177,7 @@ export function EpubReader(props: EpubReaderProps) {
   const toolsRef = useRef<HTMLDivElement>(null);
   const navigationRef = useRef<HTMLElement>(null);
   const appearanceRef = useRef<HTMLDivElement>(null);
+  const selectionMenuRef = useRef<HTMLDivElement>(null);
   const bookmarkRequest = useRef(0);
   const notebookWasOpen = useRef(props.notebookOpen);
   const lastLocation = useRef('');
@@ -132,6 +187,7 @@ export function EpubReader(props: EpubReaderProps) {
   const [tocOpen, setTocOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [languageSaving, setLanguageSaving] = useState(false);
   const [navigationTab, setNavigationTab] = useState<'chapters' | 'bookmarks'>('chapters');
   const [bookmarks, setBookmarks] = useState<BookmarkRecord[]>([]);
   const [bookmarkBusy, setBookmarkBusy] = useState(false);
@@ -143,6 +199,7 @@ export function EpubReader(props: EpubReaderProps) {
   const [hint, setHint] = useState('');
   const [version, setVersion] = useState(0);
   const [marks, setMarks] = useState<MarkRect[]>([]);
+  const [focusRects, setFocusRects] = useState<Rect[]>([]);
   const [selectionRects, setSelectionRects] = useState<Rect[]>([]);
   const [handles, setHandles] = useState<{ start: HandlePoint; end: HandlePoint } | null>(null);
   const [optimistic, setOptimistic] = useState<Occurrence[]>([]);
@@ -219,7 +276,16 @@ export function EpubReader(props: EpubReaderProps) {
     setAdjusting(edge);
   }, []);
 
+  const cancelGesture = useCallback(() => {
+    gestureRef.current = null;
+    pointerActiveRef.current = false;
+    const cleanup = gestureCleanupRef.current;
+    gestureCleanupRef.current = null;
+    cleanup?.();
+  }, []);
+
   const clearSelection = useCallback(() => {
+    cancelGesture();
     setSelectionDraft(null);
     setAdjustment(null);
     setMenu(null);
@@ -227,7 +293,114 @@ export function EpubReader(props: EpubReaderProps) {
     for (const contents of visibleContents(renditionRef.current)) {
       contents.document.getSelection()?.removeAllRanges();
     }
+  }, [setSelectionDraft, setAdjustment, cancelGesture]);
+
+  const updateGesture = useCallback((clientX: number, clientY: number) => {
+    const gesture = gestureRef.current;
+    const currentBook = bookRef.current;
+    const viewport = viewportRef.current?.getBoundingClientRect();
+    if (!gesture || !currentBook || !viewport || gesture.generation !== generationRef.current) return null;
+    const candidates = visibleContents(renditionRef.current).flatMap(contents => {
+      if (!sameChapter(chapterOf(currentBook, contents), gesture.chapterHref)) return [];
+      const frame = frameFor(contents);
+      const rect = frame?.getBoundingClientRect();
+      if (!frame || !rect || !frame.getClientRects().length) return [];
+      let left = Math.max(rect.left, viewport.left), right = Math.min(rect.right, viewport.right);
+      let top = Math.max(rect.top, viewport.top), bottom = Math.min(rect.bottom, viewport.bottom);
+      for (let parent = frame.parentElement; parent; parent = parent.parentElement) {
+        const style = getComputedStyle(parent);
+        const bounds = parent.getBoundingClientRect();
+        if (style.visibility === 'hidden' || style.display === 'none') return [];
+        if (/(hidden|clip|auto|scroll)/u.test(style.overflowX)) {
+          left = Math.max(left, bounds.left); right = Math.min(right, bounds.right);
+        }
+        if (/(hidden|clip|auto|scroll)/u.test(style.overflowY)) {
+          top = Math.max(top, bounds.top); bottom = Math.min(bottom, bounds.bottom);
+        }
+      }
+      if (right <= left || bottom <= top) return [];
+      const distance = Math.hypot(Math.max(left - clientX, clientX - right, 0), Math.max(top - clientY, clientY - bottom, 0));
+      return [{ contents, frame, left, right, top, bottom, distance }];
+    });
+    const stack = document.elementsFromPoint(clientX, clientY);
+    candidates.sort((a, b) => a.distance - b.distance
+      || (a.contents === gesture.contents ? -1 : b.contents === gesture.contents ? 1 : 0)
+      || (stack.indexOf(a.frame) < 0 ? Infinity : stack.indexOf(a.frame)) - (stack.indexOf(b.frame) < 0 ? Infinity : stack.indexOf(b.frame)));
+    const candidate = candidates[0];
+    if (!candidate) return null;
+    const { contents } = candidate;
+    const root = rootFor(contents.document);
+    const point = documentPoint(contents, Math.max(candidate.left, Math.min(clientX, candidate.right - .01)),
+      Math.max(candidate.top, Math.min(clientY, candidate.bottom - .01)));
+    if (!root || !point) return null;
+    const index = indexText(root, propsRef.current.book.language ?? 'en');
+    const hit = hitTextAtPoint(contents.document, index, point.x, point.y);
+    if (!hit) return null;
+    gesture.contents = contents;
+    gesture.endpoints = withSelectionFocus(gesture.endpoints, hit.offset);
+    const next = makeDraft(index, gesture.endpoints, gesture.chapterHref, gesture.chapterTitle);
+    setSelectionDraft(next);
+    if (adjustRef.current) setAdjustment(gesture.endpoints.focus < gesture.endpoints.anchor ? 'start' : 'end');
+    return next;
   }, [setSelectionDraft, setAdjustment]);
+
+  const flushReflow = useCallback(async function flush(): Promise<void> {
+    clearTimeout(reflowTimerRef.current);
+    while (reflowPromiseRef.current) await reflowPromiseRef.current;
+    // Keep the frame until pointerup has committed its final coordinate.
+    if (pointerActiveRef.current) {
+      reflowTimerRef.current = setTimeout(() => void flush(), 60);
+      return;
+    }
+    const rendition = renditionRef.current;
+    const pending = reflowRequestRef.current;
+    reflowRequestRef.current = null;
+    if (!rendition || !pending) return;
+    const generation = generationRef.current;
+    const task = (async () => {
+      const position = lastLocation.current;
+      cancelGesture();
+      try {
+        if (pending.fontSize !== undefined) rendition.themes.fontSize(pending.fontSize + 'px');
+        if (pending.appearance) {
+          for (const contents of visibleContents(rendition)) applyReaderStyles(contents.document,
+            propsRef.current.book.theme ?? 'original', propsRef.current.book.language ?? 'en');
+        }
+        if (pending.size) {
+          // Rendition's resized handler already queues display at this CFI.
+          const resize = rendition.resize as (width: number, height: number, cfi?: string) => void;
+          const hadLocation = Boolean(rendition.location?.start);
+          resize.call(rendition, pending.size.width, pending.size.height, position || undefined);
+          if (!hadLocation) await rendition.display(position || undefined);
+          // The resize notification synchronously queues its display job. Wait
+          // behind that job before accepting a page turn or CFI navigation.
+          const queued = rendition as unknown as { q: { enqueue: (operation: () => void) => Promise<unknown> } };
+          await queued.q.enqueue(() => undefined);
+        } else if (position) {
+          await rendition.display(position);
+        }
+        if (generation === generationRef.current) redraw();
+      } catch (cause) {
+        if (generation === generationRef.current) propsRef.current.onError('调整排版失败：' + errorText(cause));
+      }
+    })();
+    reflowPromiseRef.current = task;
+    await task;
+    if (reflowPromiseRef.current === task) reflowPromiseRef.current = null;
+    if (generation === generationRef.current && reflowRequestRef.current) await flush();
+  }, [cancelGesture, redraw]);
+
+  const scheduleReflow = useCallback((request: ReflowRequest) => {
+    reflowRequestRef.current = { ...reflowRequestRef.current, ...request };
+    clearTimeout(reflowTimerRef.current);
+    reflowTimerRef.current = setTimeout(() => void flushReflow(), 90);
+  }, [flushReflow]);
+
+  const navigateTo = useCallback(async (target: string) => {
+    const rendition = renditionRef.current;
+    await flushReflow();
+    if (rendition && rendition === renditionRef.current) await rendition.display(target);
+  }, [flushReflow]);
 
   const menuPoint = useCallback((clientX: number, clientY: number) => {
     const viewport = viewportRef.current?.getBoundingClientRect();
@@ -252,17 +425,19 @@ export function EpubReader(props: EpubReaderProps) {
     if (!contents) return null;
     const root = rootFor(contents.document);
     if (!root) return null;
-    const index = indexText(root);
-    const bounds = trimBounds(index.text, selection);
-    if (!bounds) return null;
+    const index = indexText(root, propsRef.current.book.language ?? 'en');
+    const bounds = selectionSnapshot(index.text, selection);
+    if (!bounds || bounds.text !== selection.text || bounds.start !== selection.start || bounds.end !== selection.end) return null;
     const range = rangeFromOffsets(index, bounds.start, bounds.end);
     if (!range) return null;
     const context = selectionContext(index.text, bounds.start, bounds.end);
     const text = index.text.slice(bounds.start, bounds.end);
+    const paragraphBreaks = selectionParagraphBreaks(index, bounds.start, bounds.end);
     return {
       bookId: propsRef.current.book.id,
       text,
-      kind: inferSelectionKind(text),
+      kind: paragraphBreaks.length ? 'sentence' : inferSelectionKind(text, propsRef.current.book.language ?? 'en'),
+      paragraphBreaks,
       context: context.text,
       chapterTitle: selection.chapterTitle,
       anchor: {
@@ -285,9 +460,11 @@ export function EpubReader(props: EpubReaderProps) {
       selectedText: input.text,
       targetText: input.text,
       kind: input.kind,
+      language: propsRef.current.book.language ?? 'en',
       anchor: input.anchor,
       originalAnchor: input.anchor,
       context: input.context,
+      paragraphBreaks: input.paragraphBreaks,
       chapterTitle: input.chapterTitle,
       collectedAt: new Date().toISOString(),
       status: 'pending',
@@ -315,9 +492,9 @@ export function EpubReader(props: EpubReaderProps) {
     if (!root) return;
     const href = chapterOf(currentBook, contents);
     const loadedBookId = loadedBookIdRef.current;
-    applyReaderStyles(doc, propsRef.current.book.theme ?? 'original');
+    applyReaderStyles(doc, propsRef.current.book.theme ?? 'original', propsRef.current.book.language ?? 'en');
     setReaderCursorHidden(doc, readingFocusedRef.current);
-    let down: { x: number; y: number; offset: number | null; hadInteraction: boolean } | null = null;
+    let down: { x: number; y: number; offset: number | null; pointerId: number; moved: boolean; hadInteraction: boolean } | null = null;
     const onDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
       restoreReadingUI();
@@ -331,149 +508,133 @@ export function EpubReader(props: EpubReaderProps) {
       if (target?.closest?.('a[href]')) return;
       setToolsOpen(false);
       setTocOpen(false);
+      cancelGesture();
       pointerActiveRef.current = true;
       event.preventDefault();
       doc.getSelection()?.removeAllRanges();
-      const index = indexText(root);
-      down = { x: event.clientX, y: event.clientY,
-        offset: caretOffsetAtPoint(doc, index, event.clientX, event.clientY),
+      const index = indexText(root, propsRef.current.book.language ?? 'en');
+      down = { x: event.clientX, y: event.clientY, pointerId: event.pointerId, moved: false,
+        offset: hitTextAtPoint(doc, index, event.clientX, event.clientY)?.offset ?? null,
         hadInteraction: panelsRef.current || Boolean(draftRef.current || menuRef.current) };
       try { root.setPointerCapture(event.pointerId); } catch { /* A removed frame cannot capture a pointer. */ }
       setMenu(null);
     };
     const onMove = (event: PointerEvent) => {
-      const frame = frameFor(contents)?.getBoundingClientRect();
-      if (frame) restoreOnPointerMove(event.clientX + frame.left, event.clientY + frame.top);
+      const point = outerPoint(contents, event.clientX, event.clientY);
+      restoreOnPointerMove(point.x, point.y);
       if (!down || down.offset === null || adjustRef.current) return;
-      if (Math.hypot(event.clientX - down.x, event.clientY - down.y) <= 4) return;
+      if (event.pointerId !== down.pointerId || (!down.moved && Math.hypot(event.clientX - down.x, event.clientY - down.y) <= 4)) return;
       if (propsRef.current.book.id !== loadedBookId || bookRef.current !== currentBook) return;
       event.preventDefault();
-      const index = indexText(root);
-      const offset = caretOffsetAtPoint(doc, index, event.clientX, event.clientY);
-      if (offset === null) return;
-      const bounds = trimBounds(index.text, {
-        start: Math.min(down.offset, offset), end: Math.max(down.offset, offset),
-      });
-      if (!bounds) return;
-      setSelectionDraft({
-        ...bounds, chapterHref: href, chapterTitle: titleForRef.current(href),
-        text: index.text.slice(bounds.start, bounds.end),
-      });
+      down.moved = true;
+      gestureRef.current ??= {
+        pointerId: down.pointerId, generation: generationRef.current, chapterHref: href,
+        chapterTitle: titleForRef.current(href), contents, endpoints: { anchor: down.offset, focus: down.offset },
+      };
+      updateGesture(point.x, point.y);
     };
     const onUp = (event: PointerEvent) => {
       pointerActiveRef.current = false;
-      if (event.button !== 0 || !down) return;
+      if (event.button !== 0 || !down || event.pointerId !== down.pointerId) return;
       if (propsRef.current.book.id !== loadedBookId || bookRef.current !== currentBook) return;
       const pointerDown = down;
       down = null;
       try { if (root.hasPointerCapture(event.pointerId)) root.releasePointerCapture(event.pointerId); } catch { /* Frame closed. */ }
       const frame = frameFor(contents)?.getBoundingClientRect();
       if (!frame) return;
-      const point = menuPoint(event.clientX + frame.left, event.clientY + frame.top);
-      const index = indexText(root);
-      const offset = caretOffsetAtPoint(doc, index, event.clientX, event.clientY);
-      const moved = Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > 4;
+      const outer = outerPoint(contents, event.clientX, event.clientY);
+      const point = menuPoint(outer.x, outer.y);
+      const index = indexText(root, propsRef.current.book.language ?? 'en');
+      const hit = hitTextAtPoint(doc, index, event.clientX, event.clientY);
+      const offset = hit?.offset ?? null;
+      const moved = pointerDown.moved || Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > 4;
       const nativeSelection = doc.getSelection();
-      const nativeRange = nativeSelection?.rangeCount ? nativeSelection.getRangeAt(0).cloneRange() : null;
       nativeSelection?.removeAllRanges();
       const currentDraft = draftRef.current;
       const edge = adjustRef.current;
       const onBlank = () => {
         clearSelection();
         if (propsRef.current.notebookOpen) propsRef.current.onToggleNotebook();
-        if (!pointerDown.hadInteraction) focusReading(event.clientX + frame.left, event.clientY + frame.top);
+        if (!pointerDown.hadInteraction) focusReading(outer.x, outer.y);
       };
 
-      if (edge && currentDraft && sameChapter(currentDraft.chapterHref, href) && offset !== null) {
-        const word = wordAtOffset(index.text, offset);
-        const changed = edge === 'start'
-          ? { start: Math.min(word?.start ?? offset, currentDraft.end - 1), end: currentDraft.end }
-          : { start: currentDraft.start, end: Math.max(word?.end ?? offset, currentDraft.start + 1) };
-        const trimmed = trimBounds(index.text, changed);
-        if (trimmed) {
-          setSelectionDraft({ ...currentDraft, ...trimmed, text: index.text.slice(trimmed.start, trimmed.end) });
-          setMenu({ type: 'selection', ...point });
-          setAdjustment(null);
-        }
+      if (edge && currentDraft && sameChapter(currentDraft.chapterHref, href)) {
+        gestureRef.current = {
+          pointerId: event.pointerId, generation: generationRef.current, chapterHref: href,
+          chapterTitle: currentDraft.chapterTitle, contents, endpoints: selectionForAdjustment(currentDraft, edge),
+        };
+        const next = updateGesture(outer.x, outer.y);
+        cancelGesture();
+        setMenu(next ? { type: 'selection', ...point } : null);
+        setAdjustment(null);
         return;
       }
 
-      if (moved && pointerDown.offset !== null && offset !== null) {
-        const bounds = trimBounds(index.text, {
-          start: Math.min(pointerDown.offset, offset), end: Math.max(pointerDown.offset, offset),
-        });
-        if (bounds) {
-          setSelectionDraft({
-            ...bounds, chapterHref: href, chapterTitle: titleForRef.current(href),
-            text: index.text.slice(bounds.start, bounds.end),
-          });
-          setMenu({ type: 'selection', ...point });
-          setAdjustment(null);
-          return;
-        }
+      if (moved && pointerDown.offset !== null) {
+        gestureRef.current ??= {
+          pointerId: event.pointerId, generation: generationRef.current, chapterHref: href,
+          chapterTitle: titleForRef.current(href), contents,
+          endpoints: { anchor: pointerDown.offset, focus: pointerDown.offset },
+        };
+        const next = updateGesture(outer.x, outer.y);
+        cancelGesture();
+        setMenu(next ? { type: 'selection', ...point } : null);
+        setAdjustment(null);
+        return;
       }
-
-      if (nativeRange && !nativeRange.collapsed && moved) {
-        const bounds = boundsOfRange(index, nativeRange);
-        if (bounds) {
-          setSelectionDraft({
-            ...bounds, chapterHref: href, chapterTitle: titleForRef.current(href),
-            text: index.text.slice(bounds.start, bounds.end),
-          });
-          setMenu({ type: 'selection', ...point });
-          setAdjustment(null);
-          return;
-        }
-      }
+      cancelGesture();
       if (moved) return;
       if (offset !== null) {
         const saved = [...propsRef.current.occurrences, ...optimisticRef.current].find((occurrence) => {
           const anchor = anchorsRef.current.get(occurrence.id) ?? occurrence.anchor;
-          return sameChapter(anchor.chapterHref, href)
-            && offset >= anchor.startOffset && offset <= anchor.endOffset;
-        });
-        if (saved) {
-          const range = rangeFromOffsets(index, (anchorsRef.current.get(saved.id) ?? saved.anchor).startOffset,
-            (anchorsRef.current.get(saved.id) ?? saved.anchor).endOffset);
-          const actualHit = range && Array.from(range.getClientRects()).some((rect) =>
+          if (!sameChapter(anchor.chapterHref, href)) return false;
+          const sourceIndex = (occurrence.language ?? 'en') === (propsRef.current.book.language ?? 'en')
+            ? index : indexText(root, occurrence.language ?? 'en');
+          const sourceOffset = sourceIndex === index ? offset : caretOffsetAtPoint(doc, sourceIndex, event.clientX, event.clientY);
+          if (sourceOffset === null || sourceOffset < anchor.startOffset || sourceOffset > anchor.endOffset) return false;
+          const range = rangeFromOffsets(sourceIndex, anchor.startOffset, anchor.endOffset);
+          return range && Array.from(range.getClientRects()).some(rect =>
             event.clientX >= rect.left - 2 && event.clientX <= rect.right + 2
             && event.clientY >= rect.top && event.clientY <= rect.bottom);
-          if (actualHit) {
-            clearSelection();
-            setMenu({ type: 'saved', id: saved.id, ...point });
-            return;
-          }
+        });
+        if (saved) {
+          clearSelection();
+          setMenu({ type: 'saved', id: saved.id, ...point });
+          return;
         }
       }
       if (currentDraft) { clearSelection(); return; }
       const target = event.target as Element | null;
       if (target?.closest?.('a[href]')) { clearSelection(); return; }
-      if (offset === null) { onBlank(); return; }
-      const word = wordAtOffset(index.text, offset);
-      const wordRange = word ? rangeFromOffsets(index, word.start, word.end) : null;
-      if (!word || !wordRange) { onBlank(); return; }
-      const hit = Array.from(wordRange.getClientRects()).some((rect) =>
-        event.clientX >= rect.left - 1 && event.clientX <= rect.right + 1
-        && event.clientY >= rect.top && event.clientY <= rect.bottom);
-      if (!hit) { onBlank(); return; }
-      void collectDraftRef.current({
-        ...word, chapterHref: href, chapterTitle: titleForRef.current(href),
-        text: index.text.slice(word.start, word.end),
+      if (offset === null || !hit?.isTextHit) { onBlank(); return; }
+      const language = propsRef.current.book.language ?? 'en';
+      const candidates = [wordAtOffset(index.text, language === 'ja' ? hit!.start : offset, language)];
+      // A click on the right half of a final glyph can yield the caret after it.
+      // Check the previous Japanese segment against its actual geometry as well.
+      if (language === 'ja' && offset > 0) candidates.push(wordAtOffset(index.text, offset - 1, language));
+      const word = candidates.find(candidate => {
+        const range = candidate ? rangeFromOffsets(index, candidate.start, candidate.end) : null;
+        return range && Array.from(range.getClientRects()).some(rect =>
+          event.clientX >= rect.left - 1 && event.clientX <= rect.right + 1
+          && event.clientY >= rect.top && event.clientY <= rect.bottom);
       });
+      if (!word) { onBlank(); return; }
+      const selected = makeDraft(index, { anchor: word.start, focus: word.end }, href, titleForRef.current(href));
+      if (selected) void collectDraftRef.current(selected);
     };
     const onKey = (event: KeyboardEvent) => keyHandlerRef.current(event);
     const onScroll = () => redraw();
     doc.addEventListener('pointerdown', onDown);
     doc.addEventListener('pointermove', onMove);
     doc.addEventListener('pointerup', onUp);
-    doc.addEventListener('pointercancel', () => { down = null; pointerActiveRef.current = false; });
+    doc.addEventListener('pointercancel', () => { down = null; cancelGesture(); });
     doc.addEventListener('dragstart', (event) => event.preventDefault());
     doc.addEventListener('keydown', onKey);
     doc.addEventListener('wheel', (event) => wheelHandlerRef.current(event), { passive: false });
     contents.window.addEventListener('scroll', onScroll);
     // Contents are destroyed with their iframe; no listeners are attached to a global document here.
     redraw();
-  }, [clearSelection, menuPoint, redraw, setAdjustment, setSelectionDraft, restoreReadingUI, restoreOnPointerMove, focusReading]);
+  }, [clearSelection, menuPoint, redraw, setAdjustment, restoreReadingUI, restoreOnPointerMove, focusReading, cancelGesture, updateGesture]);
   const optimisticRef = useRef(optimistic);
   optimisticRef.current = optimistic;
 
@@ -485,7 +646,6 @@ export function EpubReader(props: EpubReaderProps) {
     let currentBook: Book | null = null;
     let rendition: Rendition | null = null;
     let observer: ResizeObserver | null = null;
-    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     setLoading(true);
     setError(null);
     setToc([]);
@@ -515,8 +675,12 @@ export function EpubReader(props: EpubReaderProps) {
         if (destroyed || !canvasRef.current) return;
         const options = {
           width: '100%', height: '100%', flow: 'paginated', spread: 'none',
-          minSpreadWidth: 99999, gap: 48, manager: 'default',
+          minSpreadWidth: 99999, gap: 48, manager: ReaderManager, view: ReaderIframeView,
           allowScriptedContent: false, allowPopups: false,
+          readerPrepareContents: (contents: Contents) => {
+            applyReaderStyles(contents.document, propsRef.current.book.theme ?? 'original', propsRef.current.book.language ?? 'en');
+            contents.css('font-size', propsRef.current.book.fontSize + 'px');
+          },
         };
         rendition = currentBook.renderTo(canvasRef.current, options);
         renditionRef.current = rendition;
@@ -560,23 +724,7 @@ export function EpubReader(props: EpubReaderProps) {
             if (!rendition || width < 20 || height < 20 || (width === lastWidth && height === lastHeight)) return;
             lastWidth = width;
             lastHeight = height;
-            clearTimeout(resizeTimer);
-            const applyResize = () => {
-              if (destroyed || !rendition) return;
-              // A new selection toolbar changes the viewport height while the pointer
-              // is still down. Do not replace/reflow its iframe until that drag ends.
-              if (pointerActiveRef.current) {
-                resizeTimer = setTimeout(applyResize, 60);
-                return;
-              }
-              const position = lastLocation.current;
-              // EPUB.js already queues display() from its resized handler. Supplying
-              // the CFI there preserves content without scheduling a second display.
-              // Its bundled declaration omits the supported third parameter.
-              const resize = rendition.resize as (width: number, height: number, cfi?: string) => void;
-              resize.call(rendition, width, height, position || undefined);
-            };
-            resizeTimer = setTimeout(applyResize, 90);
+            scheduleReflow({ size: { width, height } });
           });
           observer.observe(viewportRef.current);
         }
@@ -588,7 +736,10 @@ export function EpubReader(props: EpubReaderProps) {
     })();
     return () => {
       destroyed = true;
-      clearTimeout(resizeTimer);
+      clearTimeout(reflowTimerRef.current);
+      reflowRequestRef.current = null;
+      reflowPromiseRef.current = null;
+      cancelGesture();
       observer?.disconnect();
       renditionRef.current = null;
       bookRef.current = null;
@@ -605,19 +756,52 @@ export function EpubReader(props: EpubReaderProps) {
     const rendition = renditionRef.current;
     if (!rendition || loading) return;
     setMenu(null);
-    const position = lastLocation.current;
-    rendition.themes.fontSize(props.book.fontSize + 'px');
-    if (position) void rendition.display(position).then(redraw).catch(() => undefined);
-  }, [props.book.fontSize, loading, redraw]);
+    scheduleReflow({ fontSize: props.book.fontSize });
+  }, [props.book.fontSize, loading, scheduleReflow]);
 
   useEffect(() => {
     const rendition = renditionRef.current;
     if (!rendition || loading) return;
-    const position = lastLocation.current;
-    for (const contents of visibleContents(rendition)) applyReaderStyles(contents.document, props.book.theme ?? 'original');
-    // Preserve the content anchor when a theme changes font family or weight.
-    if (position) void rendition.display(position).then(redraw).catch(() => undefined);
-  }, [props.book.theme, loading, redraw]);
+    scheduleReflow({ appearance: true });
+  }, [props.book.theme, props.book.language, loading, scheduleReflow]);
+
+  useEffect(() => { clearSelection(); }, [props.book.language, clearSelection]);
+
+  useImperativeHandle(props.ref, () => ({
+    async retryOccurrence(occurrence) {
+      const record = propsRef.current.book;
+      if (record.id !== occurrence.bookId) throw new Error('请打开这条记录所在的书籍后重试。');
+      if (occurrence.status !== 'failed' || ((occurrence.language ?? 'en') === (record.language ?? 'en')
+        && occurrence.paragraphBreaks !== undefined)) {
+        await window.readerApi.retryOccurrence(occurrence.id);
+        return;
+      }
+      const currentBook = bookRef.current;
+      const generation = generationRef.current;
+      if (!currentBook || loadedBookIdRef.current !== record.id) throw new Error('书籍尚未加载完成，请稍后重试。');
+      // Old English indexes include ruby annotations. Rebuild from the saved DOM
+      // CFI when changing language or recovering missing paragraph metadata.
+      const sourceRange = await currentBook.getRange(occurrence.originalAnchor.cfi);
+      if (generation !== generationRef.current || propsRef.current.book.id !== record.id
+        || propsRef.current.book.language !== record.language) throw new Error('书籍或语言已改变，请重新解析。');
+      const root = sourceRange.startContainer.ownerDocument && rootFor(sourceRange.startContainer.ownerDocument);
+      if (!root) throw new Error('暂时无法读取这条记录的原文，请稍后重试。');
+      const index = indexText(root, record.language ?? 'en');
+      const bounds = boundsOfRange(index, sourceRange);
+      if (!bounds) throw new Error('暂时无法定位这条记录的原文，请重新选择收录。');
+      const text = index.text.slice(bounds.start, bounds.end);
+      const context = selectionContext(index.text, bounds.start, bounds.end);
+      const paragraphBreaks = selectionParagraphBreaks(index, bounds.start, bounds.end);
+      await window.readerApi.retryOccurrence(occurrence.id, {
+        bookId: record.id, text, kind: paragraphBreaks.length ? 'sentence' : inferSelectionKind(text, record.language ?? 'en'),
+        paragraphBreaks,
+        chapterTitle: occurrence.chapterTitle, context: context.text,
+        anchor: { ...occurrence.originalAnchor, startOffset: bounds.start, endOffset: bounds.end, contextStartOffset: context.startOffset },
+      });
+      anchorsRef.current.delete(occurrence.id);
+      redraw();
+    },
+  }), [redraw]);
 
   useEffect(() => {
     setOptimistic((items) => items.filter((item) => !props.occurrences.some((saved) => saved.id === item.id)));
@@ -639,11 +823,11 @@ export function EpubReader(props: EpubReaderProps) {
           const doc = sourceRange.startContainer.ownerDocument;
           const root = doc && rootFor(doc);
           if (!root) return;
-          const index = indexText(root);
+          const index = indexText(root, occurrence.language ?? 'en');
           const bounds = findPhraseBounds(index.text, occurrence.targetText, {
             start: occurrence.originalAnchor.startOffset,
             end: occurrence.originalAnchor.endOffset,
-          });
+          }, occurrence.language ?? 'en');
           if (!bounds) return;
           const range = rangeFromOffsets(index, bounds.start, bounds.end);
           const section = currentBook.spine.get(occurrence.originalAnchor.cfi);
@@ -673,7 +857,7 @@ export function EpubReader(props: EpubReaderProps) {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     clearSelection();
-    void renditionRef.current.display((anchorsRef.current.get(occurrence.id) ?? occurrence.anchor).cfi)
+    void navigateTo((anchorsRef.current.get(occurrence.id) ?? occurrence.anchor).cfi)
       .then(() => {
         if (cancelled || generation !== generationRef.current) return;
         setFlashId(occurrence.id);
@@ -681,13 +865,14 @@ export function EpubReader(props: EpubReaderProps) {
         timer = setTimeout(() => setFlashId(null), 850);
       }).catch(() => propsRef.current.onError('暂时无法定位到这条记录的原文。'));
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [props.focusOccurrenceId, props.focusNonce, loading, clearSelection, redraw]);
+  }, [props.focusOccurrenceId, props.focusNonce, loading, clearSelection, redraw, navigateTo]);
 
   useEffect(() => {
     const viewport = viewportRef.current?.getBoundingClientRect();
     const currentBook = bookRef.current;
-    if (!viewport || !currentBook || loading) { setMarks([]); setSelectionRects([]); setHandles(null); return; }
+    if (!viewport || !currentBook || loading) { setMarks([]); setFocusRects([]); setSelectionRects([]); setHandles(null); return; }
     const nextMarks: MarkRect[] = [];
+    const nextFocus: Rect[] = [];
     const nextSelection: Rect[] = [];
     let nextHandles: { start: HandlePoint; end: HandlePoint } | null = null;
     const allOccurrences = [...props.occurrences, ...optimistic]
@@ -696,38 +881,71 @@ export function EpubReader(props: EpubReaderProps) {
       const frame = frameFor(contents)?.getBoundingClientRect();
       const root = rootFor(contents.document);
       if (!frame || !root) continue;
+      if (frame.right <= viewport.left || frame.left >= viewport.right || frame.bottom <= viewport.top || frame.top >= viewport.bottom) continue;
+      const element = frameFor(contents)!;
+      const scale = { x: frame.width / (element.clientWidth || frame.width), y: frame.height / (element.clientHeight || frame.height) };
       const href = chapterOf(currentBook, contents);
-      const index = indexText(root);
+      const index = indexText(root, propsRef.current.book.language ?? 'en');
       for (const occurrence of allOccurrences) {
         const anchor = anchorsRef.current.get(occurrence.id) ?? occurrence.anchor;
         if (!sameChapter(anchor.chapterHref, href)) continue;
-        const rects = textClientRects(index, anchor.startOffset, anchor.endOffset);
-        nextMarks.push(...clippedRects(rects, frame, viewport).map((rect) => ({
+        const sourceIndex = (occurrence.language ?? 'en') === (propsRef.current.book.language ?? 'en')
+          ? index : indexText(root, occurrence.language ?? 'en');
+        const rects = textMarkRects(sourceIndex, anchor.startOffset, anchor.endOffset);
+        nextMarks.push(...clippedRects(rects, frame, viewport, scale).map((rect) => ({
           ...rect, id: occurrence.id, focus: occurrence.id === flashId,
         })));
+        if (occurrence.id === flashId) nextFocus.push(...clippedRects(textClientRects(sourceIndex, anchor.startOffset, anchor.endOffset), frame, viewport, scale));
       }
       if (draft && sameChapter(draft.chapterHref, href)) {
         const rects = textClientRects(index, draft.start, draft.end);
-        nextSelection.push(...clippedRects(rects, frame, viewport));
-        const first = rects[0];
-        const last = rects.at(-1);
-        const makeHandle = (rect: TextRect, end: boolean): HandlePoint => {
-          const point = localRect(rect, frame, viewport);
-          const x = point.left + (end ? point.width : 0);
-          const y = point.top + point.height;
+        nextSelection.push(...clippedRects(rects, frame, viewport, scale));
+        const endpoints = selectionEndpoints(index, draft.start, draft.end);
+        const makeHandle = (endpoint: NonNullable<typeof endpoints>['start']): HandlePoint => {
+          const point = localRect({ ...endpoint, width: 0, height: 0 }, frame, viewport, scale);
+          const x = point.left + (endpoint.side === 'left' ? -10 : endpoint.side === 'right' ? 10 : 0);
+          const y = point.top - (endpoint.axis === 'vertical' ? 7 : 0);
           return {
             left: Math.max(12, Math.min(x, viewport.width - 12)),
             top: Math.max(12, Math.min(y, viewport.height - 18)),
             offscreen: x < 0 || x > viewport.width || y < 0 || y > viewport.height,
+            axis: endpoint.axis,
           };
         };
-        if (first && last) nextHandles = { start: makeHandle(first, false), end: makeHandle(last, true) };
+        if (endpoints) nextHandles = { start: makeHandle(endpoints.start), end: makeHandle(endpoints.end) };
       }
     }
     setMarks(nextMarks);
+    setFocusRects(unionRects(nextFocus));
     setSelectionRects(unionRects(nextSelection));
     setHandles(nextHandles);
   }, [version, props.occurrences, optimistic, draft, flashId, loading]);
+
+  useLayoutEffect(() => {
+    const element = selectionMenuRef.current;
+    const viewport = viewportRef.current;
+    if (!menu || !element || !viewport) return;
+    const { width, height } = element.getBoundingClientRect();
+    const area = viewport.getBoundingClientRect();
+    const overlap = (a: TextRect, b: TextRect) => Math.max(0, Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left))
+      * Math.max(0, Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top));
+    const handleRects = handles ? [handles.start, handles.end].map(point => ({ left: point.left - 12, top: point.top - 5, width: 24, height: 28 })) : [];
+    const points = [
+      { left: menu.left, top: menu.top },
+      { left: menu.left, top: menu.top - height - 28 },
+      { left: menu.left - width - 24, top: menu.top },
+      { left: menu.left + 32, top: menu.top + 32 },
+      { left: 10, top: 10 }, { left: area.width - width - 10, top: 10 },
+      { left: 10, top: area.height - height - 10 }, { left: area.width - width - 10, top: area.height - height - 10 },
+    ].map(point => ({ left: Math.max(8, Math.min(point.left, area.width - width - 8)), top: Math.max(8, Math.min(point.top, area.height - height - 8)) }));
+    const score = (point: typeof points[number]) => {
+      const rect = { ...point, width, height };
+      return handleRects.reduce((total, handle) => total + overlap(rect, handle) * 10000, 0)
+        + (menu.type === 'selection' ? selectionRects.reduce((total, text) => total + overlap(rect, text), 0) : 0);
+    };
+    const best = points.reduce((best, point) => score(point) < score(best) ? point : best, points[0]);
+    if (Math.abs(best.left - menu.left) > .5 || Math.abs(best.top - menu.top) > .5) setMenu({ ...menu, ...best });
+  }, [menu, handles, selectionRects]);
 
   const turnPage = useCallback((direction: -1 | 1) => {
     const rendition = renditionRef.current;
@@ -747,9 +965,14 @@ export function EpubReader(props: EpubReaderProps) {
     setTocOpen(false);
     setAppearanceOpen(false);
     setHint('');
-    void (direction === 1 ? rendition.next() : rendition.prev()).then(redraw)
+    void (async () => {
+      await flushReflow();
+      if (rendition !== renditionRef.current || pointerActiveRef.current) return;
+      await (direction === 1 ? rendition.next() : rendition.prev());
+      redraw();
+    })()
       .catch((cause) => propsRef.current.onError('翻页失败：' + errorText(cause)));
-  }, [loading, redraw]);
+  }, [loading, redraw, flushReflow]);
   nextPageRef.current = turnPage;
 
   const percentage = Math.round(Math.max(0, Math.min(1, readingProgress || 0)) * 100);
@@ -939,41 +1162,47 @@ export function EpubReader(props: EpubReaderProps) {
   const dragHandle = (edge: 'start' | 'end', event: React.PointerEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
-    const handle = event.currentTarget;
-    handle.setPointerCapture(event.pointerId);
+    const current = draftRef.current;
+    const surface = viewportRef.current;
+    if (!current || !surface) return;
+    cancelGesture();
+    const pointerId = event.pointerId;
+    gestureRef.current = {
+      pointerId, generation: generationRef.current, chapterHref: current.chapterHref,
+      chapterTitle: current.chapterTitle, endpoints: selectionForAdjustment(current, edge),
+    };
     pointerActiveRef.current = true;
     setAdjustment(edge);
     setMenu(null);
     const move = (pointer: PointerEvent) => {
-      const currentBook = bookRef.current;
-      const current = draftRef.current;
-      if (!currentBook || !current) return;
-      for (const contents of visibleContents(renditionRef.current)) {
-        if (!sameChapter(chapterOf(currentBook, contents), current.chapterHref)) continue;
-        const frame = frameFor(contents)?.getBoundingClientRect();
-        const root = rootFor(contents.document);
-        if (!frame || !root) continue;
-        const index = indexText(root);
-        const offset = caretOffsetAtPoint(contents.document, index, pointer.clientX - frame.left, pointer.clientY - frame.top);
-        if (offset === null) continue;
-        const bounds = edge === 'start'
-          ? { start: Math.min(offset, current.end - 1), end: current.end }
-          : { start: current.start, end: Math.max(offset, current.start + 1) };
-        setSelectionDraft({ ...current, ...bounds, text: index.text.slice(bounds.start, bounds.end) });
-      }
+      if (pointer.pointerId === pointerId) updateGesture(pointer.clientX, pointer.clientY);
     };
     const finish = (pointer: PointerEvent) => {
-      pointerActiveRef.current = false;
-      handle.removeEventListener('pointermove', move);
-      handle.removeEventListener('pointerup', finish);
-      handle.removeEventListener('pointercancel', finish);
-      if (handle.hasPointerCapture(pointer.pointerId)) handle.releasePointerCapture(pointer.pointerId);
+      if (pointer.pointerId !== pointerId) return;
+      // The final pointer location can differ from the last delivered move.
+      updateGesture(pointer.clientX, pointer.clientY);
+      const selected = draftRef.current;
+      cancelGesture();
       setAdjustment(null);
-      setMenu({ type: 'selection', ...menuPoint(pointer.clientX, pointer.clientY) });
+      setMenu(selected ? { type: 'selection', ...menuPoint(pointer.clientX, pointer.clientY) } : null);
     };
-    handle.addEventListener('pointermove', move);
-    handle.addEventListener('pointerup', finish);
-    handle.addEventListener('pointercancel', finish);
+    const cancel = (pointer: PointerEvent) => {
+      if (pointer.pointerId !== pointerId) return;
+      cancelGesture();
+      setAdjustment(null);
+    };
+    surface.addEventListener('pointermove', move);
+    surface.addEventListener('pointerup', finish);
+    surface.addEventListener('pointercancel', cancel);
+    surface.addEventListener('lostpointercapture', cancel);
+    gestureCleanupRef.current = () => {
+      surface.removeEventListener('pointermove', move);
+      surface.removeEventListener('pointerup', finish);
+      surface.removeEventListener('pointercancel', cancel);
+      surface.removeEventListener('lostpointercapture', cancel);
+      if (surface.hasPointerCapture(pointerId)) surface.releasePointerCapture(pointerId);
+    };
+    surface.setPointerCapture(pointerId);
   };
 
   const copySelection = async () => {
@@ -1013,15 +1242,15 @@ export function EpubReader(props: EpubReaderProps) {
               className={location && sameChapter(entry.href, location.start.href) ? 'is-current' : ''}
               onClick={() => {
                 clearSelection(); setTocOpen(false);
-                void renditionRef.current?.display(entry.href).catch(() => propsRef.current.onError('无法跳转到该章节。'));
+                void navigateTo(entry.href).catch(() => propsRef.current.onError('无法跳转到该章节。'));
               }}><span>{entry.label}</span>{location && sameChapter(entry.href, location.start.href) && <span className="reader-chapter-current">正在阅读</span>}</button>)}
             {!toc.length && <p className="reader-panel-empty">这本书没有目录。</p>}
           </div> : <div className="reader-navigation-list" id="bookmarks-panel" role="tabpanel" aria-labelledby="bookmarks-tab">
             {bookmarks.map(bookmark => <div key={bookmark.id} className="reader-bookmark-row">
               <button className="reader-bookmark-jump" aria-label={`跳转书签 ${bookmark.chapterTitle || props.book.title}`} onClick={() => {
                 clearSelection(); setTocOpen(false);
-                void renditionRef.current?.display(bookmark.cfi).catch(() => propsRef.current.onError('无法跳转到该书签。'));
-              }}><span className="reader-bookmark-title">{bookmark.chapterTitle || props.book.title}<span>{Math.round(bookmark.progress * 100)}%</span></span>{bookmark.excerpt && <span className="reader-bookmark-excerpt" lang="en">{bookmark.excerpt}</span>}</button>
+                void navigateTo(bookmark.cfi).catch(() => propsRef.current.onError('无法跳转到该书签。'));
+              }}><span className="reader-bookmark-title">{bookmark.chapterTitle || props.book.title}<span>{Math.round(bookmark.progress * 100)}%</span></span>{bookmark.excerpt && <span className="reader-bookmark-excerpt" lang={props.book.language ?? 'en'}>{bookmark.excerpt}</span>}</button>
               <button className="reader-bookmark-remove" aria-label={`删除书签 ${bookmark.chapterTitle || props.book.title}`} title="删除书签" disabled={bookmarkBusy} onClick={() => void removeBookmark(bookmark)}><Trash2 size={16} /></button>
             </div>)}
             {!bookmarks.length && <div className="reader-panel-empty"><Bookmark size={27} strokeWidth={1.3} /><p>暂无书签</p><span>在阅读工具中添加书签</span></div>}
@@ -1040,6 +1269,14 @@ export function EpubReader(props: EpubReaderProps) {
             <span className="reader-theme-sample" style={{ fontWeight: theme.weight }}>Aa</span><span className="reader-theme-label">{theme.label}</span><span className="reader-theme-english">{theme.english}</span>
           </button>)}
         </div>
+        <div className="reader-language-setting">
+          <label htmlFor="book-language">LANGUAGE</label>
+          <select id="book-language" value={props.book.language ?? 'en'} disabled={languageSaving} onChange={event => {
+            const language = event.target.value as SourceLanguage;
+            setLanguageSaving(true);
+            void props.onLanguageChange(language).finally(() => setLanguageSaving(false));
+          }}><option value="en">英语</option><option value="ja">日语</option></select>
+        </div>
       </div>}
       <div className="reader-viewport" data-testid="epub-viewport" ref={viewportRef} tabIndex={-1}
         style={{ maxWidth: Math.min(1200, Math.max(760, props.book.fontSize * 36)) }}>
@@ -1049,17 +1286,18 @@ export function EpubReader(props: EpubReaderProps) {
             style={{ position: 'absolute', ...rect }} />)}
           {marks.map((rect, index) => <span key={rect.id + '-' + index} data-occurrence-id={rect.id}
             data-testid="reader-mark" className={'reader-mark' + (rect.focus ? ' reader-mark-flash' : '')}
-            style={{ position: 'absolute', left: rect.left, top: rect.top + rect.height - 2, width: rect.width, height: 2, pointerEvents: 'none' }} />)}
-          {marks.filter((rect) => rect.focus).map((rect, index) => <span key={'focus-' + index}
+            style={{ position: 'absolute', left: rect.left, top: rect.top, width: rect.width, height: rect.height, pointerEvents: 'none' }} />)}
+          {focusRects.map((rect, index) => <span key={'focus-' + index}
             className="reader-focus-rect" style={{ position: 'absolute', ...rect }} />)}
         </div>
         {draft && handles && (['start', 'end'] as const).map((edge) => <button key={edge}
           className={'selection-handle' + (handles[edge].offscreen ? ' is-offscreen' : '')}
+          data-axis={handles[edge].axis}
           aria-label={edge === 'start' ? '调整选区起点' : '调整选区终点'}
           title={edge === 'start' ? '拖动调整起点' : '拖动调整终点'}
           style={{ position: 'absolute', left: handles[edge].left, top: handles[edge].top - 2, touchAction: 'none' }}
           onPointerDown={(event) => dragHandle(edge, event)} />)}
-        {menu && <div className="selection-menu" style={{ left: menu.left, top: menu.top }} role="toolbar" aria-label="选词操作">
+        {menu && <div ref={selectionMenuRef} className="selection-menu" style={{ left: menu.left, top: menu.top }} role="toolbar" aria-label="选词操作">
           {menu.type === 'selection' ? <>
             <button onClick={() => void copySelection()}><Copy size={15} />复制</button>
             <button onClick={() => { if (draftRef.current) void collectDraft(draftRef.current); }}><Check size={15} />收录</button>

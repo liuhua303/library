@@ -1,0 +1,62 @@
+
+> yuejian-reader@0.5.0-dev.2 test
+> vitest run --reporter=default --reporter=json --outputFile=artifacts/japanese-layout-unit-results.json
+
+
+ RUN  v5.1.2 D:/Users/ASUS/Documents/ChatGPT/enlish
+
+ ✓ tests/reader-layout.test.ts (18 tests) 8935ms
+   ✓ reader layout adapter in isolated Chromium (18)
+     ✓ preserves authored horizontal-tb on body and uses the physical page extent 618ms
+     ✓ preserves authored vertical-rl on html and uses the physical page extent 439ms
+     ✓ preserves authored vertical-rl on body and uses the physical page extent 388ms
+     ✓ preserves authored vertical-rl on wrapper and uses the physical page extent 370ms
+     ✓ preserves authored vertical-lr on body and uses the physical page extent 391ms
+     ✓ preserves authored vertical-lr on wrapper and uses the physical page extent 392ms
+     ✓ normalizes authored RTL horizontal-tb on html without rewriting CSS direction 451ms
+     ✓ normalizes authored RTL vertical-rl on html without rewriting CSS direction 476ms
+     ✓ normalizes authored RTL vertical-lr on html without rewriting CSS direction 446ms
+     ✓ normalizes authored RTL horizontal-tb on body without rewriting CSS direction 461ms
+     ✓ normalizes authored RTL vertical-rl on body without rewriting CSS direction 476ms
+     ✓ normalizes authored RTL vertical-lr on body without rewriting CSS direction 458ms
+     ✓ normalizes authored RTL horizontal-tb on wrapper without rewriting CSS direction 442ms
+     ✓ normalizes authored RTL vertical-rl on wrapper without rewriting CSS direction 449ms
+     ✓ normalizes authored RTL vertical-lr on wrapper without rewriting CSS direction 464ms
+     ✓ restores a vertical CFI after font and viewport reflow and changes chapter axis 628ms
+     ✓ moves between horizontal and vertical chapters in both directions 459ms
+     ✓ keeps image-only pages reachable and restores their DOM CFIs 396ms
+(node:64360) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/backend.test.ts (22 tests) 1196ms
+ ✓ tests/platform.test.ts (14 tests) 736ms
+(node:77820) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/translation-store.test.ts (5 tests) 330ms
+ ✓ tests/library-navigation.test.tsx (17 tests) 223ms
+(node:77588) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/language-recovery.test.ts (7 tests) 177ms
+(node:61284) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/book-language.test.ts (16 tests) 136ms
+ ✓ tests/japanese-text.test.ts (32 tests) 105ms
+(node:66976) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/bookmarks.test.ts (26 tests) 108ms
+ ✓ tests/reader-geometry.test.ts (13 tests) 95ms
+ ✓ tests/mac-build.test.ts (12 tests) 86ms
+ ✓ tests/epub-cover.test.ts (18 tests) 71ms
+ ✓ tests/reader-text.test.ts (15 tests) 56ms
+ ✓ tests/translation-analysis.test.ts (48 tests) 37ms
+ ✓ tests/japanese-analysis.test.ts (17 tests) 21ms
+ ✓ tests/selection.test.ts (18 tests) 5ms
+
+ Test Files  16 passed (16)
+      Tests  298 passed (298)
+   Start at  18:44:57
+   Duration  26.73s (tests 52%, environment 40%, import 6%, transform 1%, worker 1%)
+
+    Isolate  16 workers spawned · ~778ms startup each (spawn + environment, per file)
+             at least ~11.68s faster with isolate: false — reuses workers across files instead of one per file
+
+JSON report written to D:/Users/ASUS/Documents/ChatGPT/enlish/artifacts/japanese-layout-unit-results.json

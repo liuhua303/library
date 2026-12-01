@@ -1,0 +1,14 @@
+{
+  "checkedLocalLinks": 150,
+  "errors": [],
+  "passed": true,
+  "files": [
+    "README.md",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "docs\\development.md",
+    "docs\\requirements.md",
+    "docs\\ui-design.md",
+    "docs\\verification\\0.5.0-dev.2.md"
+  ]
+}

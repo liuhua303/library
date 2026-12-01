@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { translationUnits } from '../src/shared/translation';
 import {
   boundsOfRange, findPhraseBounds, indexText, inferSelectionKind,
-  rangeFromOffsets, sameChapter, selectionContext, wordAtOffset,
+  rangeFromOffsets, sameChapter, selectionContext, selectionParagraphBreaks, wordAtOffset,
 } from '../src/renderer/reader/text';
 
 describe('persistent chapter text anchors', () => {
@@ -53,6 +54,65 @@ describe('persistent chapter text anchors', () => {
   });
 });
 
+describe('selected paragraph boundaries', () => {
+  it('retains all three adjacent paragraphs without inserting characters into anchors', () => {
+    document.body.innerHTML = '<p>First <em>paragraph</em>.</p><p>Second paragraph.</p><p>Third paragraph.</p>';
+    const index = indexText(document.body);
+    const first = 'First paragraph.';
+    const second = 'Second paragraph.';
+    expect(index.text).toBe(first + second + 'Third paragraph.');
+    const breaks = selectionParagraphBreaks(index, 0, index.text.length);
+    expect(breaks).toEqual([first.length, first.length + second.length]);
+    expect(rangeFromOffsets(index, 0, index.text.length)!.toString()).toBe(index.text);
+  });
+
+  it('reports UTF-16 offsets relative to a partial selection across nested blocks', () => {
+    document.body.innerHTML = '<section><p>Skip 😀first tail</p><div><p>Second <b>tail</b></p></div><p>Third ending</p></section>';
+    const index = indexText(document.body);
+    const start = index.text.indexOf('😀');
+    const end = index.text.indexOf('ending');
+    const breaks = selectionParagraphBreaks(index, start, end);
+    expect(breaks).toEqual([index.text.indexOf('Second') - start, index.text.indexOf('Third') - start]);
+    expect(index.text.slice(start, start + breaks[0]!)).toBe('😀first tail');
+  });
+
+  it('coalesces formatting whitespace and nested wrapper boundaries without empty parts', () => {
+    document.body.innerHTML = '<div><p>One</p>\n <div><p>Two</p></div>\n\n <p>Three</p></div>';
+    const index = indexText(document.body);
+    expect(selectionParagraphBreaks(index, 0, index.text.length))
+      .toEqual([index.text.indexOf('Two'), index.text.indexOf('Three')]);
+    expect(selectionParagraphBreaks(index, 0, 3)).toEqual([]);
+    expect(selectionParagraphBreaks(index, index.text.indexOf('Two'), index.text.indexOf('Three'))).toEqual([]);
+  });
+
+  it('recognizes BR and CSS block boundaries while retaining nested inline prose', () => {
+    document.body.innerHTML = '<p>One <em>inline</em><br>Two<span style="display:block">Three <b>inline</b></span>Four</p>';
+    const index = indexText(document.body);
+    expect(selectionParagraphBreaks(index, 0, index.text.length))
+      .toEqual([index.text.indexOf('Two'), index.text.indexOf('Three'), index.text.indexOf('Four')]);
+    document.body.innerHTML = '<p><span>One </span><em>continuous </em><b>phrase</b></p>';
+    const inline = indexText(document.body);
+    expect(selectionParagraphBreaks(inline, 0, inline.text.length)).toEqual([]);
+  });
+
+  it('handles lowercase XHTML block elements and empty BR runs', () => {
+    const xml = new DOMParser().parseFromString('<html xmlns="http://www.w3.org/1999/xhtml"><body><p>One<br/><br/>Two</p><p>Three</p></body></html>', 'application/xhtml+xml');
+    const index = indexText(xml.querySelector('body')!);
+    expect(selectionParagraphBreaks(index, 0, index.text.length)).toEqual([3, 6]);
+    expect(selectionParagraphBreaks(index, -1, index.text.length)).toEqual([]);
+    expect(selectionParagraphBreaks(index, 0, index.text.length + 1)).toEqual([]);
+  });
+
+  it('distinguishes formatting newlines in one DOM paragraph from missing legacy metadata', () => {
+    document.body.innerHTML = '<p>He left.\nShe stayed</p>';
+    const index = indexText(document.body);
+    const paragraphBreaks = selectionParagraphBreaks(index, 0, index.text.length);
+    expect(paragraphBreaks).toEqual([]);
+    expect(translationUnits(index.text, 'en', paragraphBreaks).map(unit => unit.paragraphIndex)).toEqual([0, 0]);
+    expect(translationUnits(index.text, 'en').map(unit => unit.paragraphIndex)).toEqual([0, 1]);
+  });
+});
+
 describe('word selection', () => {
   it('includes apostrophes and hyphens, without collecting punctuation or whitespace', () => {
     const text = "We can't forget a well-known name.";
@@ -66,6 +126,16 @@ describe('word selection', () => {
     expect(inferSelectionKind('reader')).toBe('word');
     expect(inferSelectionKind('give up')).toBe('phrase');
     expect(inferSelectionKind('Never give up.')).toBe('sentence');
+  });
+  it('recognizes multiple sentences when the final selected sentence has no punctuation', () => {
+    expect(inferSelectionKind('He left. She stayed')).toBe('sentence');
+    expect(inferSelectionKind('"Go!" Then wait')).toBe('sentence');
+    expect(inferSelectionKind('give up')).toBe('phrase');
+    expect(inferSelectionKind('well-known name')).toBe('phrase');
+    expect(inferSelectionKind('Dr. Smith')).toBe('phrase');
+    expect(inferSelectionKind('e.g. a reader')).toBe('phrase');
+    expect(inferSelectionKind('version 2.0')).toBe('word');
+    expect(inferSelectionKind('reader')).toBe('word');
   });
   it('compares chapter hrefs independently of fragments', () => {
     expect(sameChapter('./Text/part%20one.xhtml#p1', 'Text/part one.xhtml')).toBe(true);
