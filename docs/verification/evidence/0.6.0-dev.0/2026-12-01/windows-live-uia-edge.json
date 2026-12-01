@@ -1,0 +1,38 @@
+{
+  "runId": "2026-12-01T10-27-07-822Z",
+  "startedAt": "2026-12-01T10:27:07.828Z",
+  "platform": "win32/x64",
+  "implementation": "production selection.node + real cross-process Windows UIA",
+  "mockCapture": false,
+  "copyFallbackDisabled": true,
+  "systemClipboardAccessed": false,
+  "source": "self-authored Edge page in an isolated browser profile",
+  "nativeSha256": "c79138ab7109ee917f9b67fe9705487b28a2fb049c0af5f8a1042ec3bc3943fc",
+  "cases": [
+    {
+      "name": "edge-static-web-three-paragraphs",
+      "captureAttempted": true,
+      "stage": "complete",
+      "profile": "D:\\Users\\ASUS\\Documents\\ChatGPT\\enlish\\artifacts\\native-selection-live-2026-12-01T10-27-07-822Z\\edge-private-profile",
+      "expectedText": "The first webpage paragraph is selected completely.\n\n第二段落は日本語とEnglish、絵文字😀を含みます。\n\nThe third paragraph keeps its final word END.",
+      "sourcePid": 8380,
+      "browserVersion": "158.0.4370.45",
+      "source": {
+        "pid": 8380,
+        "windowFound": true,
+        "foreground": true,
+        "foregroundPid": 8380
+      },
+      "captureHostPid": 23272,
+      "result": {
+        "status": "ok",
+        "text": "The first webpage paragraph is selected completely.\n第二段落は日本語とEnglish、絵文字😀を含みます。\nThe third paragraph keeps its final word END.",
+        "method": "accessibility"
+      },
+      "paragraphCount": 3,
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "finishedAt": "2026-12-01T10:27:45.566Z"
+}

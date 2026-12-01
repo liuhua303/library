@@ -1,0 +1,87 @@
+{
+  "runId": "2026-12-01T10-18-26-463Z",
+  "startedAt": "2026-12-01T10:18:26.469Z",
+  "platform": "win32/x64",
+  "implementation": "production selection.node + real cross-process Windows UIA",
+  "mockCapture": false,
+  "copyFallbackDisabled": true,
+  "systemClipboardAccessed": false,
+  "source": "self-authored Win32 EDIT fixture, separate process from Electron capture host",
+  "nativeSha256": "c79138ab7109ee917f9b67fe9705487b28a2fb049c0af5f8a1042ec3bc3943fc",
+  "cases": [
+    {
+      "name": "english-three-paragraphs",
+      "expectedText": "The first paragraph is selected in full.\r\nThe second paragraph keeps every English word.\r\nThe final paragraph preserves emoji 😀 and the last character Z.",
+      "captureAttempted": true,
+      "stage": "complete",
+      "source": {
+        "pid": 29512,
+        "window": "2100054",
+        "foreground": true,
+        "foregroundPid": 29512,
+        "visible": true,
+        "editFocused": true,
+        "selectionStart": 0,
+        "selectionEnd": 154,
+        "sourceLength": 154
+      },
+      "captureHostPid": 11860,
+      "result": {
+        "status": "ok",
+        "text": "The first paragraph is selected in full.\r\nThe second paragraph keeps every English word.\r\nThe final paragraph preserves emoji 😀 and the last character Z.",
+        "method": "accessibility"
+      },
+      "utf16Length": 154,
+      "status": "passed"
+    },
+    {
+      "name": "japanese-three-paragraphs",
+      "expectedText": "第一段落の日本語を最後の文字まで選択します。\r\n第二段落はEnglishと日本語が混在する自作文章です。\r\n第三段落でも絵文字😀と末尾文字「終」を省略しません。",
+      "captureAttempted": true,
+      "stage": "complete",
+      "source": {
+        "pid": 7988,
+        "window": "922604",
+        "foreground": true,
+        "foregroundPid": 7988,
+        "visible": true,
+        "editFocused": true,
+        "selectionStart": 0,
+        "selectionEnd": 81,
+        "sourceLength": 81
+      },
+      "captureHostPid": 36548,
+      "result": {
+        "status": "ok",
+        "text": "第一段落の日本語を最後の文字まで選択します。\r\n第二段落はEnglishと日本語が混在する自作文章です。\r\n第三段落でも絵文字😀と末尾文字「終」を省略しません。",
+        "method": "accessibility"
+      },
+      "utf16Length": 81,
+      "status": "passed"
+    },
+    {
+      "name": "japanese-caret",
+      "captureAttempted": true,
+      "stage": "complete",
+      "source": {
+        "pid": 35700,
+        "window": "3083382",
+        "foreground": true,
+        "foregroundPid": 35700,
+        "visible": true,
+        "editFocused": true,
+        "selectionStart": 0,
+        "selectionEnd": 0,
+        "sourceLength": 81
+      },
+      "captureHostPid": 7436,
+      "result": {
+        "status": "empty",
+        "message": "No text is selected"
+      },
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "finishedAt": "2026-12-01T10:18:32.428Z"
+}

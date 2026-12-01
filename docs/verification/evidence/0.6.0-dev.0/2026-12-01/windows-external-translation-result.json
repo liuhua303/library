@@ -1,0 +1,22 @@
+{
+  "version": "0.6.0-dev.0",
+  "platform": "win32",
+  "arch": "x64",
+  "completedAt": "2026-12-01T10:31:27.732Z",
+  "checks": [
+    "isolated-empty-library-feature-default-off",
+    "settings-save-native-fixture-and-custom-shortcut",
+    "complete-two-paragraph-unicode-translation-copy-isolated-ipc-no-collection",
+    "repeated-shortcut-cancels-obsolete-model-response",
+    "close-main-save-background-translation-and-reopen",
+    "restart-persists-preferences-and-disable"
+  ],
+  "rendererErrors": [],
+  "capture": "authored-native-fixture",
+  "model": "stub",
+  "systemClipboard": "untouched",
+  "realExternalApps": "not-verified",
+  "passed": true,
+  "executionExitCode": 0,
+  "sourceCommit": "91eab150becd9274908fa9261aad3a3bf6d05fad"
+}
